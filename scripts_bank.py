@@ -1,4 +1,4 @@
-"""Rotating long-format (16:9, ~2-3 min) YouTube video scripts for MathonGo coupon MG276VH & jeemocklab.in."""
+"""Rotating long-format (16:9, ~2-3 min) YouTube video scripts for MathonGo coupon MG27P89 & pdftocbt.in."""
 
 from __future__ import annotations
 
@@ -91,11 +91,11 @@ class LongVideoScript:
 
 
 def get_coupon_code() -> str:
-    return os.getenv("COUPON_CODE", "MG276VH").strip()
+    return os.getenv("COUPON_CODE", "MG27P89").strip()
 
 
 def get_website() -> str:
-    return os.getenv("PROMO_WEBSITE", "jeemocklab.in").strip()
+    return os.getenv("PROMO_WEBSITE", "pdftocbt.in").strip()
 
 
 def get_website_url() -> str:
@@ -155,7 +155,7 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         code,
         "Quizrr test series",
         "MathonGo test series discount",
-        "jeemocklab",
+        "pdftocbt",
         site,
         "JEE Mains mock test",
         "JEE preparation",

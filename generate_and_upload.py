@@ -19,9 +19,9 @@ def format_description(intro: str, chapters: list[str], coupon: str, website_url
     return (
         f"{intro}\n\n"
         f"MathonGo Quizrr Test Series Coupon Code: {coupon}\n"
-        f"Free JEE Mock Utilities & Direct Link: {website_url}\n\n"
+        f"Direct Discount Link & JEE Mock Tools: {website_url}\n\n"
         f"Chapters:\n{chapter_block}\n\n"
-        "#JEE #JEEMains #MathonGo #Quizrr #JEETestSeries #JEEMockTest #jeemocklab"
+        "#JEE #JEEMains #MathonGo #Quizrr #JEETestSeries #JEEMockTest #pdftocbt"
     )
 
 
@@ -30,8 +30,8 @@ def main() -> None:
         description="Generate and upload a daily 16:9 long-format MathonGo Quizrr YouTube video."
     )
     parser.add_argument("--day-index", type=int, default=None, help="Override script rotation index.")
-    parser.add_argument("--coupon", type=str, default=None, help="Override coupon code (default: MG276VH).")
-    parser.add_argument("--website", type=str, default=None, help="Override website (default: jeemocklab.in).")
+    parser.add_argument("--coupon", type=str, default=None, help="Override coupon code (default: MG27P89).")
+    parser.add_argument("--website", type=str, default=None, help="Override website (default: pdftocbt.in).")
     parser.add_argument("--output", type=Path, default=Path("out/daily_long_video.mp4"), help="Output MP4 path.")
     parser.add_argument("--thumbnail", type=Path, default=Path("out/thumbnail.png"), help="Output 1280x720 thumbnail path.")
     parser.add_argument("--skip-upload", action="store_true", help="Generate video and thumbnail locally without uploading.")

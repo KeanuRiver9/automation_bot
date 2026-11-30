@@ -1,9 +1,9 @@
-# Daily Long-Format YouTube Bot — MathonGo (`MG276VH`) + `jeemocklab.in`
+# Daily Long-Format YouTube Bot — MathonGo (`MG27P89`) + `pdftocbt.in`
 
 100% free automated pipeline that generates a **1920×1080 (16:9) long-format YouTube video (~2–3 minutes)** plus a **1280×720 custom thumbnail** and **auto-timed YouTube chapters**, then uploads it daily to your YouTube channel via **GitHub Actions**.
 
 ## What It Generates Each Day
-* **16:9 Full HD Video (1920×1080):** Widescreen presentation slides with a persistent right-hand promo card displaying coupon code **`MG276VH`** and **`jeemocklab.in`**, plus a dedicated step-by-step discount slide and closing CTA.
+* **16:9 Full HD Video (1920×1080):** Widescreen presentation slides with a persistent right-hand promo card displaying coupon code **`MG27P89`** and **`pdftocbt.in`**, plus a dedicated step-by-step discount slide and closing CTA.
 * **Free Neural Voiceover:** Narrated with [`edge-tts`](https://github.com/rany2/edge-tts) (`en-IN-NeerjaNeural`) — ₹0 cost, no API key.
 * **Custom 1280×720 Thumbnail:** Automatically rendered and uploaded alongside the video.
 * **Auto-Timed YouTube Chapters:** Exact `0:00` chapter timestamps computed from each slide's narration length and added to the video description.
@@ -41,7 +41,7 @@ Check `out/daily_long_video.mp4` and `out/thumbnail.png` before turning on live 
    * `YOUTUBE_CLIENT_ID`
    * `YOUTUBE_CLIENT_SECRET`
    * `YOUTUBE_REFRESH_TOKEN`
-   * *(Optional overrides — already defaulted to `MG276VH` and `jeemocklab.in`)*: `COUPON_CODE`, `PROMO_WEBSITE`
+   * *(Optional overrides — already defaulted to `MG27P89` and `pdftocbt.in`)*: `COUPON_CODE`, `PROMO_WEBSITE`
 3. Open the **Actions** tab → **Daily MathonGo Long-Format YouTube Video** → **Run workflow** (choose `unlisted` or `private` for your first test).
 
 After that, it runs automatically **twice a day** at **10:00 AM IST** (`30 4 * * *` UTC) and **6:00 PM IST** (`30 12 * * *` UTC).

@@ -37,7 +37,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          COUPON_CODE: ${{ secrets.COUPON_CODE || 'MG276VH' }}
-          PROMO_WEBSITE: ${{ secrets.PROMO_WEBSITE || 'jeemocklab.in' }}
+          COUPON_CODE: ${{ secrets.COUPON_CODE || 'MG27P89' }}
+          PROMO_WEBSITE: ${{ secrets.PROMO_WEBSITE || 'pdftocbt.in' }}
           PRIVACY_STATUS: ${{ github.event.inputs.privacy_status || 'public' }}
         run: python generate_and_upload.py
