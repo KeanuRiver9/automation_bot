@@ -518,6 +518,8 @@ def pick_daily_script_and_theme(
 ) -> tuple[LongVideoScript, Theme]:
     scripts = build_long_scripts(coupon=coupon, website=website)
     if day_index is None:
-        today = datetime.datetime.now(datetime.timezone.utc)
-        day_index = today.timetuple().tm_yday
+        now = datetime.datetime.now(datetime.timezone.utc)
+        # Split UTC day into morning (<10:00 UTC) and evening (>=10:00 UTC) slots for 2 uploads/day.
+        slot = 0 if now.hour < 10 else 1
+        day_index = (now.timetuple().tm_yday * 2) + slot
     return scripts[day_index % len(scripts)], THEMES[day_index % len(THEMES)]
