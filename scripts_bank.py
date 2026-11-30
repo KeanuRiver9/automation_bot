@@ -82,12 +82,33 @@ class Slide:
 @dataclass(frozen=True)
 class LongVideoScript:
     slug: str
+    primary_keyword: str
     title: str
     thumb_top: str
     thumb_main: str
     description_intro: str
     tags: List[str]
     slides: List[Slide]
+
+
+def trim_tags_to_limit(tags: List[str], max_chars: int = 480) -> List[str]:
+    """Deduplicate tags and keep total YouTube tag budget safely under 500 chars."""
+    result: List[str] = []
+    seen: set[str] = set()
+    used = 0
+    for raw in tags:
+        tag = raw.strip()
+        key = tag.lower()
+        if not tag or key in seen:
+            continue
+        # Multi-word tags count quotes + comma in YouTube's 500-char tag budget.
+        cost = len(tag) + (3 if " " in tag else 1)
+        if used + cost > max_chars:
+            continue
+        seen.add(key)
+        result.append(tag)
+        used += cost
+    return result
 
 
 def get_coupon_code() -> str:
@@ -107,7 +128,7 @@ def get_website_url() -> str:
 
 def _coupon_steps_slide(code: str, site: str) -> Slide:
     return Slide(
-        chapter=f"How to Apply Code {code}",
+        chapter=f"How to Apply MathonGo Code {code}",
         badge="STEP-BY-STEP DISCOUNT GUIDE",
         headline=f"Save Instantly With Code {code}",
         bullets=[
@@ -127,7 +148,7 @@ def _coupon_steps_slide(code: str, site: str) -> Slide:
 
 def _cta_slide(code: str, site: str) -> Slide:
     return Slide(
-        chapter=f"Final Checklist & {site}",
+        chapter=f"Quizrr Discount Checklist & {site}",
         badge="START PRACTICING SMARTER",
         headline=f"Use Code: {code}",
         bullets=[
@@ -148,29 +169,37 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
     code = coupon or get_coupon_code()
     site = website or get_website()
 
-    base_tags = [
-        "MathonGo",
-        "MathonGo coupon code",
-        f"MathonGo coupon code {code}",
-        code,
-        "Quizrr test series",
-        "MathonGo test series discount",
-        "pdftocbt",
-        site,
-        "JEE Mains mock test",
-        "JEE preparation",
-    ]
+    base_tags = trim_tags_to_limit(
+        [
+            "MathonGo coupon code",
+            "MathonGo coupon code 2027",
+            "MathonGo test series discount code",
+            "MathonGo Quizrr Pass coupon code",
+            "MathonGo referral code",
+            "MathonGo promo code 2027",
+            "mathnogo coupons",
+            "mathango coupon",
+            "mathnogo discount",
+            "mathon go test series coupon",
+            "JEE Main test series coupon",
+            "MathonGo BITSAT NEET coupon",
+            site,
+            code,
+            f"MathonGo coupon code {code}",
+        ]
+    )
 
     topics = [
         (
             "complete_quizrr_review",
-            f"MathonGo Quizrr Test Series Complete Guide + Coupon Code {code} | {site}",
-            "MATHONGO QUIZRR GUIDE",
+            "MathonGo Coupon Code 2027",
+            f"MathonGo Coupon Code 2027 | Use Code {code} | {site}",
+            "MATHONGO COUPON 2027",
             f"CODE: {code}",
             f"Complete breakdown of the MathonGo Quizrr JEE Test Series, how to pair it with {site}, and how to apply coupon code {code} for an instant discount.",
             [
                 Slide(
-                    chapter="Intro",
+                    chapter="MathonGo Coupon Code 2027 Intro",
                     badge="JEE MOCK TEST MASTERCLASS",
                     headline="Why Mock Tests Decide Your JEE Percentile",
                     bullets=[
@@ -238,13 +267,14 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "90_to_99_percentile_blueprint",
-            f"90 to 99 Percentile in JEE Mains: Mock Analysis Blueprint ({code}) | {site}",
+            "MathonGo Test Series Coupon Code",
+            f"MathonGo Test Series Coupon Code | Code {code} | {site}",
             "90 → 99 %ILE BLUEPRINT",
-            f"USE {code}",
+            "SAVE ON QUIZRR",
             f"A practical 4-step mock test analysis framework to push your JEE Mains score past 99 percentile using MathonGo Quizrr (code {code}) and {site}.",
             [
                 Slide(
-                    chapter="Intro",
+                    chapter="MathonGo Test Series Coupon Code Intro",
                     badge="JEE PERCENTILE BLUEPRINT",
                     headline="How to Jump From 90 to 99 Percentile",
                     bullets=[
@@ -310,13 +340,14 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "3_hour_time_management",
-            f"3-Hour JEE Mains Time Management Plan + MathonGo Code {code} | {site}",
+            "MathonGo Quizrr Pass Coupon Code",
+            f"MathonGo Quizrr Pass Coupon Code | Apply {code} | {site}",
             "3-HOUR JEE TIME SPLIT",
-            f"CODE: {code}",
+            "45-60-75 MIN",
             f"Master the 45-60-75 minute JEE Mains exam split, practice it on MathonGo Quizrr with code {code}, and track your mock benchmarks on {site}.",
             [
                 Slide(
-                    chapter="Intro",
+                    chapter="MathonGo Quizrr Pass Coupon Code Intro",
                     badge="EXAM DAY STRATEGY",
                     headline="Master the 3-Hour JEE Mains Clock",
                     bullets=[
@@ -381,13 +412,14 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "cut_negative_marking",
-            f"How to Stop Losing 30+ Marks to Negative Marking in JEE ({code}) | {site}",
+            "MathonGo JEE Main Test Series Coupon",
+            f"MathonGo JEE Main Test Series Coupon | Code {code} | {site}",
             "FIX NEGATIVE MARKING",
-            f"CODE: {code}",
+            "88%+ ACCURACY",
             f"Stop losing 30 to 40 marks to careless guesses in JEE Mains. Use accuracy tracking on MathonGo Quizrr (code {code}) and {site}.",
             [
                 Slide(
-                    chapter="Intro",
+                    chapter="MathonGo JEE Main Test Series Coupon Intro",
                     badge="ACCURACY MASTERCLASS",
                     headline="Why Negative Marking Silently Kills Ranks",
                     bullets=[
@@ -438,13 +470,14 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "chapter_vs_full_mocks",
-            f"When to Start JEE Full Mocks vs Chapter Tests? (Code {code}) | {site}",
+            "MathonGo BITSAT & NEET Coupon Code",
+            f"MathonGo BITSAT & NEET Coupon Code | Use {code} | {site}",
             "CHAPTER vs FULL MOCKS",
-            f"USE {code}",
+            "MOCK ROADMAP",
             f"Not sure whether to take chapter-wise tests or full-syllabus mocks right now? Follow this practical JEE testing roadmap with {site} and code {code}.",
             [
                 Slide(
-                    chapter="Intro",
+                    chapter="MathonGo BITSAT & NEET Coupon Code Intro",
                     badge="JEE TESTING ROADMAP",
                     headline="Chapter Tests vs Full Mocks: What to Take Now",
                     bullets=[
@@ -496,10 +529,11 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
     ]
 
     scripts: List[LongVideoScript] = []
-    for slug, title, t_top, t_main, desc_intro, slides in topics:
+    for slug, primary_keyword, title, t_top, t_main, desc_intro, slides in topics:
         scripts.append(
             LongVideoScript(
                 slug=slug,
+                primary_keyword=primary_keyword,
                 title=title[:100],
                 thumb_top=t_top,
                 thumb_main=t_main,

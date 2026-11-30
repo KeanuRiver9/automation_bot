@@ -12,6 +12,8 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
+from scripts_bank import trim_tags_to_limit
+
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 
@@ -62,11 +64,12 @@ def upload_video_with_thumbnail(
         raise ValueError(f"Invalid PRIVACY_STATUS '{privacy}'. Use public, unlisted, or private.")
 
     youtube = get_youtube_service()
+    safe_tags = trim_tags_to_limit(tags)
     body = {
         "snippet": {
             "title": title[:100],
             "description": description[:5000],
-            "tags": tags,
+            "tags": safe_tags,
             "categoryId": category_id,
         },
         "status": {

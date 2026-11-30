@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from scripts_bank import (
@@ -14,14 +15,37 @@ from scripts_bank import (
 from video_builder import build_long_video
 
 
-def format_description(intro: str, chapters: list[str], coupon: str, website_url: str) -> str:
+def format_description(
+    intro: str,
+    chapters: list[str],
+    coupon: str,
+    website_url: str,
+    primary_keyword: str = "MathonGo Coupon Code 2027",
+) -> str:
+    hook = (
+        f"Get the latest {primary_keyword} (Code: {coupon}) for max discount on Quizrr. "
+        f"Link & tools: {website_url}"
+    )
+    site_host = website_url.replace("https://", "").replace("http://", "").split("/")[0]
+    site_slug = re.sub(r"[^a-zA-Z0-9]", "", site_host.split(".")[0]) or "pdftocbt"
     chapter_block = "\n".join(chapters)
-    return (
+    body = (
         f"{intro}\n\n"
-        f"MathonGo Quizrr Test Series Coupon Code: {coupon}\n"
-        f"Direct Discount Link & JEE Mock Tools: {website_url}\n\n"
+        f"To claim this MathonGo discount offer, visit {website_url} to use free PDF-to-CBT mock tools "
+        f"and open the official Quizrr enrollment page. Select your preferred batch or Quizrr Pass, then "
+        f"enter MathonGo referral code {coupon} in the coupon box at checkout. This promo code 2027 "
+        f"automatically applies the maximum instant price reduction before you complete payment.\n\n"
+        f"Whether you are preparing with the JEE Main Test Series, targeting JEE Advanced, or practicing "
+        f"with BITSAT and NEET mock bundles, combining Quizrr's post-test analytics with {site_host} helps "
+        f"you track accuracy, eliminate negative marking, and build real CBT exam temperament without paying "
+        f"full price. Follow each step in the video chapters below to review your mock strategy, bookmark "
+        f"{website_url} for daily test prep, and apply discount code {coupon} whenever you enroll."
+    )
+    return (
+        f"{hook}\n\n"
+        f"{body}\n\n"
         f"Chapters:\n{chapter_block}\n\n"
-        "#JEE #JEEMains #MathonGo #Quizrr #JEETestSeries #JEEMockTest #pdftocbt"
+        f"#MathonGo #MathonGoCouponCode #Quizrr #JEEMains2027 #{site_slug}"
     )
 
 
@@ -62,7 +86,13 @@ def main() -> None:
         dry_run_silent=args.dry_run_silent,
     )
 
-    full_description = format_description(script.description_intro, chapters, coupon, website_url)
+    full_description = format_description(
+        script.description_intro,
+        chapters,
+        coupon,
+        website_url,
+        primary_keyword=script.primary_keyword,
+    )
     print(f"Video generated: {mp4_path.resolve()}")
     print(f"Thumbnail generated: {thumb_path.resolve()}")
     print("Chapters:\n" + "\n".join(chapters))
