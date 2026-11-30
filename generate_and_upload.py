@@ -31,15 +31,18 @@ def format_description(
     chapter_block = "\n".join(chapters)
     body = (
         f"{intro}\n\n"
-        f"To claim this MathonGo discount offer, visit {website_url} to use free PDF-to-CBT mock tools "
-        f"and open the official Quizrr enrollment page. Select your preferred batch or Quizrr Pass, then "
-        f"enter MathonGo referral code {coupon} in the coupon box at checkout. This promo code 2027 "
-        f"automatically applies the maximum instant price reduction before you complete payment.\n\n"
-        f"Whether you are preparing with the JEE Main Test Series, targeting JEE Advanced, or practicing "
-        f"with BITSAT and NEET mock bundles, combining Quizrr's post-test analytics with {site_host} helps "
-        f"you track accuracy, eliminate negative marking, and build real CBT exam temperament without paying "
-        f"full price. Follow each step in the video chapters below to review your mock strategy, bookmark "
-        f"{website_url} for daily test prep, and apply discount code {coupon} whenever you enroll."
+        f"Looking for a verified MathonGo test series coupon code or MathonGo referral code? "
+        f"Apply promo code {coupon} at checkout to unlock the latest MathonGo discount offer on:\n"
+        f"• MathonGo JEE Main Test Series & Quizrr Pass\n"
+        f"• MathonGo BITSAT Test Series\n"
+        f"• MathonGo NEET Test Series\n\n"
+        f"How to apply MathonGo discount code {coupon} today:\n"
+        f"1. Visit {website_url} for free PDF-to-CBT JEE mock utilities and the direct Quizrr link.\n"
+        f"2. Select your target 2027 batch on MathonGo Quizrr.\n"
+        f"3. Enter MathonGo code {coupon} in the coupon/referral box at checkout for an instant price drop.\n\n"
+        f"Whether you are preparing for JEE Main, JEE Advanced, BITSAT, or NEET, bookmark {website_url} "
+        f"to track your mock accuracy, convert PDFs into timed CBT practice tests, reduce negative marking, "
+        f"and apply this working promo code 2027 anytime."
     )
     return (
         f"{hook}\n\n"
