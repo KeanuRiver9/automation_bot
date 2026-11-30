@@ -1,0 +1,47 @@
+# Daily Long-Format YouTube Bot — MathonGo (`MG276VH`) + `jeemocklab.in`
+
+100% free automated pipeline that generates a **1920×1080 (16:9) long-format YouTube video (~2–3 minutes)** plus a **1280×720 custom thumbnail** and **auto-timed YouTube chapters**, then uploads it daily to your YouTube channel via **GitHub Actions**.
+
+## What It Generates Each Day
+* **16:9 Full HD Video (1920×1080):** Widescreen presentation slides with a persistent right-hand promo card displaying coupon code **`MG276VH`** and **`jeemocklab.in`**, plus a dedicated step-by-step discount slide and closing CTA.
+* **Free Neural Voiceover:** Narrated with [`edge-tts`](https://github.com/rany2/edge-tts) (`en-IN-NeerjaNeural`) — ₹0 cost, no API key.
+* **Custom 1280×720 Thumbnail:** Automatically rendered and uploaded alongside the video.
+* **Auto-Timed YouTube Chapters:** Exact `0:00` chapter timestamps computed from each slide's narration length and added to the video description.
+* **Zero Hosting Cost:** Runs on [GitHub Actions](https://docs.github.com/en/actions/concepts/billing-and-usage) free tier and uploads via the free [YouTube Data API v3](https://developers.google.com/youtube/data/guides/quota_and_compliance_audits) (where [unverified projects can publish publicly](https://developers.google.com/youtube/data/guides/implementation/videos)).
+
+---
+
+## Setup (10 Minutes, One Time)
+
+### 1. Enable YouTube Data API v3 in Google Cloud
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → create a new project.
+2. Go to **APIs & Services → Library** → enable **YouTube Data API v3**.
+3. Go to **APIs & Services → OAuth consent screen**:
+   * Select **External**, add scope `https://www.googleapis.com/auth/youtube.upload`.
+   * Click **Publish App** (move from *Testing* to *In Production*) so your refresh token does not expire after 7 days.
+4. Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID → Desktop app**.
+5. Download the JSON file and save it as `client_secret.json` in this folder.
+
+### 2. Get Your Refresh Token Locally
+```bash
+pip install -r requirements.txt
+python auth_setup.py
+```
+Sign into your YouTube channel's Google account (click **Advanced → Continue** if prompted on the personal app warning), then copy the 3 printed values and delete `client_secret.json`.
+
+### 3. Preview Locally First (Optional)
+```bash
+python generate_and_upload.py --skip-upload
+```
+Check `out/daily_long_video.mp4` and `out/thumbnail.png` before turning on live uploads.
+
+### 4. Push to a Private GitHub Repo & Add Secrets
+1. Push all files (including `.github/workflows/daily_upload.yml`) to a **private** GitHub repository.
+2. Go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   * `YOUTUBE_CLIENT_ID`
+   * `YOUTUBE_CLIENT_SECRET`
+   * `YOUTUBE_REFRESH_TOKEN`
+   * *(Optional overrides — already defaulted to `MG276VH` and `jeemocklab.in`)*: `COUPON_CODE`, `PROMO_WEBSITE`
+3. Open the **Actions** tab → **Daily MathonGo Long-Format YouTube Video** → **Run workflow** (choose `unlisted` or `private` for your first test).
+
+After that, it runs automatically every day at **6:00 PM IST** (`30 12 * * *` UTC).

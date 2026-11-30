@@ -1,0 +1,42 @@
+name: Daily MathonGo Long-Format YouTube Video
+
+on:
+  schedule:
+    # Runs daily at 12:30 UTC (6:00 PM IST)
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      privacy_status:
+        description: "Video privacy (public, unlisted, private)"
+        required: false
+        default: "public"
+
+jobs:
+  generate-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate and upload daily long-format video
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          COUPON_CODE: ${{ secrets.COUPON_CODE || 'MG276VH' }}
+          PROMO_WEBSITE: ${{ secrets.PROMO_WEBSITE || 'jeemocklab.in' }}
+          PRIVACY_STATUS: ${{ github.event.inputs.privacy_status || 'public' }}
+        run: python generate_and_upload.py

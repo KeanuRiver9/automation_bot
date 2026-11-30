@@ -1,0 +1,446 @@
+"""Zero-cost 1920x1080 (16:9) long-format YouTube video & 1280x720 thumbnail builder."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import subprocess
+import tempfile
+import textwrap
+from pathlib import Path
+from typing import List, Tuple
+
+from PIL import Image, ImageDraw, ImageFont
+
+from scripts_bank import LongVideoScript, Slide, Theme, get_coupon_code, get_website
+
+WIDTH = 1920
+HEIGHT = 1080
+THUMB_W = 1280
+THUMB_H = 720
+
+FONT_BOLD_CANDIDATES = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+]
+
+FONT_REG_CANDIDATES = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "C:/Windows/Fonts/arial.ttf",
+]
+
+
+def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = FONT_BOLD_CANDIDATES if bold else FONT_REG_CANDIDATES
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def _vertical_gradient(w: int, h: int, top: tuple[int, int, int], bottom: tuple[int, int, int]) -> Image.Image:
+    img = Image.new("RGB", (w, h), top)
+    draw = ImageDraw.Draw(img)
+    for y in range(h):
+        ratio = y / max(h - 1, 1)
+        r = int(top[0] + (bottom[0] - top[0]) * ratio)
+        g = int(top[1] + (bottom[1] - top[1]) * ratio)
+        b = int(top[2] + (bottom[2] - top[2]) * ratio)
+        draw.line([(0, y), (w, y)], fill=(r, g, b))
+    return img
+
+
+def _blend(base: tuple[int, int, int], overlay: tuple[int, int, int], alpha: float) -> tuple[int, int, int]:
+    return tuple(int(base[i] * (1 - alpha) + overlay[i] * alpha) for i in range(3))
+
+
+def render_slide_frame(
+    slide: Slide,
+    theme: Theme,
+    slide_index: int,
+    total_slides: int,
+    coupon_code: str,
+    website: str,
+    out_png: Path,
+) -> Path:
+    img = _vertical_gradient(WIDTH, HEIGHT, theme.bg_top, theme.bg_bottom)
+    draw = ImageDraw.Draw(img)
+
+    # Subtle corner accents
+    glow = _blend(theme.bg_top, theme.accent, 0.12)
+    draw.ellipse([WIDTH - 420, -180, WIDTH + 220, 460], fill=glow)
+    draw.ellipse([-260, HEIGHT - 340, 260, HEIGHT + 180], fill=glow)
+
+    # Top header bar
+    draw.rectangle([0, 0, WIDTH, 92], fill=_blend(theme.bg_top, (0, 0, 0), 0.25))
+    font_nav = _load_font(26, bold=True)
+    draw.text((64, 46), f"MATHONGO QUIZRR  •  {website.upper()}", font=font_nav, fill=theme.text_secondary, anchor="lm")
+    draw.text((WIDTH - 64, 46), f"SECTION {slide_index + 1} / {total_slides}", font=font_nav, fill=theme.accent, anchor="rm")
+
+    # Top progress bar right under header
+    progress_w = int(WIDTH * (slide_index + 1) / total_slides)
+    draw.rectangle([0, 92, WIDTH, 100], fill=_blend(theme.panel_bg, (255, 255, 255), 0.1))
+    draw.rectangle([0, 92, progress_w, 100], fill=theme.accent)
+
+    if slide.layout == "cta":
+        # Centered high-impact CTA layout
+        font_badge = _load_font(28, bold=True)
+        badge_txt = slide.badge.upper()
+        bb = draw.textbbox((0, 0), badge_txt, font=font_badge)
+        bw, bh = (bb[2] - bb[0]) + 60, (bb[3] - bb[1]) + 28
+        bx0 = (WIDTH - bw) // 2
+        draw.rounded_rectangle([bx0, 175, bx0 + bw, 175 + bh], radius=bh // 2, fill=theme.accent)
+        draw.text((WIDTH // 2, 175 + bh // 2), badge_txt, font=font_badge, fill=theme.accent_text, anchor="mm")
+
+        # Main CTA card
+        draw.rounded_rectangle(
+            [180, 275, WIDTH - 180, 885],
+            radius=36,
+            fill=theme.panel_bg,
+            outline=theme.accent,
+            width=4,
+        )
+        font_big = _load_font(84, bold=True)
+        draw.text((WIDTH // 2, 395), slide.headline, font=font_big, fill=theme.accent, anchor="mm")
+
+        # Highlight pills for website & code
+        draw.rounded_rectangle([320, 485, WIDTH - 320, 600], radius=24, fill=theme.accent)
+        font_site = _load_font(48, bold=True)
+        draw.text((WIDTH // 2, 542), f"Visit: {website}   |   Code: {coupon_code}", font=font_site, fill=theme.accent_text, anchor="mm")
+
+        font_sub = _load_font(34, bold=False)
+        y_b = 675
+        for item in slide.bullets:
+            for line in textwrap.wrap(item, width=60):
+                draw.text((WIDTH // 2, y_b), line, font=font_sub, fill=theme.text_primary, anchor="mm")
+                y_b += 52
+            y_b += 10
+    else:
+        # 2-column widescreen presentation layout: Left main content + Right persistent promo sidebar
+        left_x0, left_x1 = 70, 1280
+        side_x0, side_x1 = 1330, WIDTH - 70
+
+        # Badge pill
+        font_badge = _load_font(26, bold=True)
+        badge_txt = slide.badge.upper()
+        bb = draw.textbbox((0, 0), badge_txt, font=font_badge)
+        bw, bh = (bb[2] - bb[0]) + 48, (bb[3] - bb[1]) + 24
+        draw.rounded_rectangle([left_x0, 155, left_x0 + bw, 155 + bh], radius=bh // 2, fill=theme.accent)
+        draw.text((left_x0 + bw // 2, 155 + bh // 2), badge_txt, font=font_badge, fill=theme.accent_text, anchor="mm")
+
+        # Headline
+        font_h1 = _load_font(62 if slide.layout == "title" else 56, bold=True)
+        h_lines = textwrap.wrap(slide.headline, width=30)
+        y_cur = 255
+        for line in h_lines:
+            draw.text((left_x0, y_cur), line, font=font_h1, fill=theme.text_primary, anchor="lt")
+            y_cur += 74
+
+        # Accent rule
+        y_cur += 14
+        draw.rounded_rectangle([left_x0, y_cur, left_x0 + 140, y_cur + 8], radius=4, fill=theme.accent)
+        y_cur += 44
+
+        # Bullet cards
+        font_bullet = _load_font(32, bold=False)
+        font_num = _load_font(28, bold=True)
+        for idx, bullet in enumerate(slide.bullets):
+            wrapped = textwrap.wrap(bullet, width=54)
+            card_h = max(112, 40 + len(wrapped) * 44)
+            draw.rounded_rectangle(
+                [left_x0, y_cur, left_x1, y_cur + card_h],
+                radius=22,
+                fill=theme.card_bg,
+                outline=_blend(theme.card_bg, (255, 255, 255), 0.14),
+                width=2,
+            )
+            # Number badge circle
+            cx, cy = left_x0 + 48, y_cur + card_h // 2
+            draw.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill=theme.accent)
+            draw.text((cx, cy), str(idx + 1), font=font_num, fill=theme.accent_text, anchor="mm")
+
+            # Bullet text vertically centered
+            text_block_h = len(wrapped) * 44
+            ty = y_cur + (card_h - text_block_h) // 2 + 4
+            for line in wrapped:
+                draw.text((left_x0 + 96, ty), line, font=font_bullet, fill=theme.text_primary, anchor="lt")
+                ty += 44
+
+            y_cur += card_h + 22
+
+        # Right-hand persistent Coupon & Website Sidebar Card
+        draw.rounded_rectangle(
+            [side_x0, 155, side_x1, 955],
+            radius=30,
+            fill=theme.panel_bg,
+            outline=theme.accent,
+            width=3,
+        )
+        side_cx = (side_x0 + side_x1) // 2
+
+        font_side_kicker = _load_font(24, bold=True)
+        font_side_title = _load_font(38, bold=True)
+        font_code_big = _load_font(62, bold=True)
+        font_side_body = _load_font(26, bold=False)
+
+        draw.text((side_cx, 235), "OFFICIAL DISCOUNT CODE", font=font_side_kicker, fill=theme.accent, anchor="mm")
+        draw.text((side_cx, 295), "MathonGo Quizrr", font=font_side_title, fill=theme.text_primary, anchor="mm")
+        draw.text((side_cx, 342), "JEE Test Series", font=font_side_title, fill=theme.text_secondary, anchor="mm")
+
+        # Coupon code highlight box
+        draw.rounded_rectangle([side_x0 + 38, 415, side_x1 - 38, 555], radius=22, fill=theme.accent)
+        draw.text((side_cx, 452), "USE COUPON CODE", font=_load_font(22, bold=True), fill=theme.accent_text, anchor="mm")
+        draw.text((side_cx, 505), coupon_code, font=font_code_big, fill=theme.accent_text, anchor="mm")
+
+        # Website highlight box
+        draw.rounded_rectangle(
+            [side_x0 + 38, 600, side_x1 - 38, 735],
+            radius=22,
+            fill=theme.card_bg,
+            outline=_blend(theme.accent, (255, 255, 255), 0.25),
+            width=2,
+        )
+        draw.text((side_cx, 638), "FREE JEE MOCK TOOLS", font=_load_font(21, bold=True), fill=theme.text_secondary, anchor="mm")
+        draw.text((side_cx, 688), website, font=_load_font(40, bold=True), fill=theme.accent, anchor="mm")
+
+        # Sidebar footer note
+        note_lines = textwrap.wrap(
+            "Apply at Quizrr checkout for instant savings. Direct link in the description below.",
+            width=28,
+        )
+        ny = 795
+        for line in note_lines:
+            draw.text((side_cx, ny), line, font=font_side_body, fill=theme.text_secondary, anchor="mm")
+            ny += 38
+
+    # Subtle bottom footer bar
+    font_foot = _load_font(22, bold=False)
+    draw.text(
+        (WIDTH // 2, HEIGHT - 34),
+        f"MathonGo Quizrr Coupon: {coupon_code}  •  Free JEE Mock Utilities: {website}  •  Link in Description",
+        font=font_foot,
+        fill=theme.text_secondary,
+        anchor="mm",
+    )
+
+    img.save(out_png, format="PNG")
+    return out_png
+
+
+def render_thumbnail(
+    script: LongVideoScript,
+    theme: Theme,
+    coupon_code: str,
+    website: str,
+    out_png: Path,
+) -> Path:
+    img = _vertical_gradient(THUMB_W, THUMB_H, theme.bg_top, theme.bg_bottom)
+    draw = ImageDraw.Draw(img)
+
+    # Bold diagonal accent glow
+    draw.ellipse([THUMB_W - 420, -140, THUMB_W + 140, 420], fill=_blend(theme.bg_top, theme.accent, 0.22))
+    draw.rounded_rectangle([40, 40, THUMB_W - 40, THUMB_H - 40], radius=28, outline=theme.accent, width=6)
+
+    # Top kicker badge
+    font_top = _load_font(38, bold=True)
+    bb = draw.textbbox((0, 0), script.thumb_top, font=font_top)
+    bw, bh = (bb[2] - bb[0]) + 64, (bb[3] - bb[1]) + 28
+    draw.rounded_rectangle([(THUMB_W - bw) // 2, 95, (THUMB_W + bw) // 2, 95 + bh], radius=bh // 2, fill=theme.accent)
+    draw.text((THUMB_W // 2, 95 + bh // 2), script.thumb_top, font=font_top, fill=theme.accent_text, anchor="mm")
+
+    # Huge headline
+    font_main = _load_font(124, bold=True)
+    draw.text((THUMB_W // 2, 315), script.thumb_main, font=font_main, fill=theme.text_primary, anchor="mm")
+
+    # Website & coupon bar
+    draw.rounded_rectangle([140, 455, THUMB_W - 140, 585], radius=24, fill=theme.card_bg, outline=theme.accent, width=4)
+    font_sub = _load_font(52, bold=True)
+    draw.text((THUMB_W // 2, 520), f"{website}  •  MAX DISCOUNT", font=font_sub, fill=theme.accent, anchor="mm")
+
+    draw.text(
+        (THUMB_W // 2, 635),
+        f"MathonGo Quizrr JEE Test Series  |  Coupon: {coupon_code}",
+        font=_load_font(28, bold=True),
+        fill=theme.text_secondary,
+        anchor="mm",
+    )
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_png, format="PNG")
+    return out_png
+
+
+async def _synthesize_edge_tts(text: str, voice: str, rate: str, out_mp3: Path) -> None:
+    import edge_tts  # Lazy import so offline --dry-run-silent works without edge-tts
+
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+    await communicate.save(str(out_mp3))
+
+
+def _generate_silent_audio(duration_sec: float, out_mp3: Path) -> None:
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=44100:cl=mono",
+            "-t",
+            f"{duration_sec:.2f}",
+            "-q:a",
+            "9",
+            "-acodec",
+            "libmp3lame",
+            str(out_mp3),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def _probe_duration(media_path: Path) -> float:
+    result = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(media_path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return float(result.stdout.strip())
+
+
+def _fmt_timestamp(seconds: float) -> str:
+    total = int(round(seconds))
+    mins, secs = divmod(total, 60)
+    return f"{mins}:{secs:02d}"
+
+
+def build_long_video(
+    script: LongVideoScript,
+    theme: Theme,
+    output_mp4: Path,
+    thumbnail_png: Path,
+    coupon_code: str | None = None,
+    website: str | None = None,
+    voice: str | None = None,
+    rate: str = "+4%",
+    dry_run_silent: bool = False,
+) -> Tuple[Path, Path, List[str]]:
+    code = coupon_code or get_coupon_code()
+    site = website or get_website()
+    tts_voice = voice or os.getenv("TTS_VOICE", "en-IN-NeerjaNeural")
+
+    output_mp4 = Path(output_mp4)
+    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    thumbnail_png = Path(thumbnail_png)
+    render_thumbnail(script, theme, code, site, thumbnail_png)
+
+    chapters: List[str] = []
+    elapsed = 0.0
+
+    with tempfile.TemporaryDirectory(prefix="longform_build_") as tmp:
+        tmp_dir = Path(tmp)
+        segment_paths: List[Path] = []
+
+        for idx, slide in enumerate(script.slides):
+            frame_png = tmp_dir / f"slide_{idx:02d}.png"
+            audio_mp3 = tmp_dir / f"slide_{idx:02d}.mp3"
+            seg_mp4 = tmp_dir / f"segment_{idx:02d}.mp4"
+
+            render_slide_frame(
+                slide=slide,
+                theme=theme,
+                slide_index=idx,
+                total_slides=len(script.slides),
+                coupon_code=code,
+                website=site,
+                out_png=frame_png,
+            )
+
+            if dry_run_silent:
+                _generate_silent_audio(22.0, audio_mp3)
+            else:
+                asyncio.run(_synthesize_edge_tts(slide.voiceover, tts_voice, rate, audio_mp3))
+
+            duration = _probe_duration(audio_mp3) + 0.6
+            chapters.append(f"{_fmt_timestamp(elapsed)} {slide.chapter}")
+            elapsed += duration
+
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-loop",
+                    "1",
+                    "-i",
+                    str(frame_png),
+                    "-i",
+                    str(audio_mp3),
+                    "-c:v",
+                    "libx264",
+                    "-tune",
+                    "stillimage",
+                    "-r",
+                    "30",
+                    "-c:a",
+                    "aac",
+                    "-b:a",
+                    "192k",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-t",
+                    f"{duration:.2f}",
+                    "-vf",
+                    f"scale={WIDTH}:{HEIGHT}",
+                    str(seg_mp4),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            segment_paths.append(seg_mp4)
+
+        concat_file = tmp_dir / "concat.txt"
+        concat_file.write_text(
+            "\n".join(f"file '{p.as_posix()}'" for p in segment_paths),
+            encoding="utf-8",
+        )
+
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(concat_file),
+                "-c",
+                "copy",
+                "-movflags",
+                "+faststart",
+                str(output_mp4),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+    return output_mp4, thumbnail_png, chapters
