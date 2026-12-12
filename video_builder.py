@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+import random
 import subprocess
 import tempfile
 import textwrap
+import time
 from pathlib import Path
 from typing import List, Tuple
 
@@ -484,6 +486,48 @@ async def _synthesize_edge_tts(text: str, voice: str, rate: str, out_mp3: Path) 
     await communicate.save(str(out_mp3))
 
 
+def _synthesize_tts_with_fallback(text: str, voice: str, rate: str, out_mp3: Path) -> None:
+    """Synthesize speech with edge-tts retries, alternate voice fallback, and gTTS safety fallback."""
+    fallback_voices = {
+        "en-IN-NeerjaNeural": "en-US-JennyNeural",
+        "en-IN-PrabhatNeural": "en-US-AndrewNeural",
+        "en-GB-SoniaNeural": "en-AU-NatashaNeural",
+    }
+    candidates = [voice]
+    alt = fallback_voices.get(voice, "en-US-AriaNeural")
+    if alt != voice:
+        candidates.append(alt)
+
+    last_err: Exception | None = None
+    for candidate_voice in candidates:
+        for attempt in range(3):
+            try:
+                asyncio.run(_synthesize_edge_tts(text, candidate_voice, rate, out_mp3))
+                if out_mp3.exists() and out_mp3.stat().st_size > 0:
+                    return
+            except Exception as exc:  # noqa: BLE001 - handle transient WS/rate-limit errors from edge-tts
+                last_err = exc
+                wait_sec = (2 ** attempt) + random.uniform(0.3, 1.2)
+                print(
+                    f"TTS retry ({candidate_voice}, attempt {attempt + 1}/3) after error: "
+                    f"{type(exc).__name__}: {exc}"
+                )
+                time.sleep(wait_sec)
+
+    # Cloud runner IPs (e.g., GitHub Actions) are sometimes blocked by Microsoft's TTS endpoint;
+    # fall back to gTTS with channel-distinct accents so the daily upload still succeeds.
+    tld_map = {
+        "en-IN-NeerjaNeural": "co.in",
+        "en-IN-PrabhatNeural": "com.au",
+        "en-GB-SoniaNeural": "co.uk",
+    }
+    tld = os.getenv("GTTS_TLD", tld_map.get(voice, "com"))
+    print(f"Falling back to gTTS (tld={tld}) after edge-tts failure: {last_err}")
+    from gtts import gTTS
+
+    gTTS(text=text, lang="en", tld=tld).save(str(out_mp3))
+
+
 def _generate_silent_audio(duration_sec: float, out_mp3: Path) -> None:
     subprocess.run(
         [
@@ -578,7 +622,9 @@ def build_long_video(
             if dry_run_silent:
                 _generate_silent_audio(22.0, audio_mp3)
             else:
-                asyncio.run(_synthesize_edge_tts(slide.voiceover, tts_voice, tts_rate, audio_mp3))
+                if idx > 0:
+                    time.sleep(0.8)
+                _synthesize_tts_with_fallback(slide.voiceover, tts_voice, tts_rate, audio_mp3)
 
             duration = _probe_duration(audio_mp3) + 0.6
             chapters.append(f"{_fmt_timestamp(elapsed)} {slide.chapter}")
