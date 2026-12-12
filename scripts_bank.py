@@ -1,10 +1,10 @@
-"""Rotating long-format (16:9, ~2-3 min) YouTube video scripts for MathonGo coupon MG27P89 & pdftocbt.in."""
+"""Rotating long-format (16:9, ~2-3 min) YouTube video scripts for multi-channel MathonGo promo."""
 
 from __future__ import annotations
 
 import datetime
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import List
 
 
@@ -66,6 +66,57 @@ THEMES: List[Theme] = [
         text_primary=(248, 250, 252),
         text_secondary=(216, 208, 240),
     ),
+    Theme(
+        name="crimson_amber",
+        bg_top=(32, 12, 18),
+        bg_bottom=(58, 20, 30),
+        panel_bg=(68, 24, 36),
+        card_bg=(86, 32, 46),
+        accent=(251, 191, 36),
+        accent_text=(24, 12, 14),
+        text_primary=(255, 248, 246),
+        text_secondary=(236, 205, 210),
+    ),
+    Theme(
+        name="forest_lime",
+        bg_top=(12, 26, 16),
+        bg_bottom=(22, 48, 28),
+        panel_bg=(26, 56, 34),
+        card_bg=(34, 72, 44),
+        accent=(163, 230, 53),
+        accent_text=(14, 26, 12),
+        text_primary=(248, 252, 246),
+        text_secondary=(204, 228, 206),
+    ),
+    Theme(
+        name="obsidian_cyan",
+        bg_top=(14, 18, 28),
+        bg_bottom=(24, 34, 50),
+        panel_bg=(30, 42, 62),
+        card_bg=(38, 54, 78),
+        accent=(34, 211, 238),
+        accent_text=(10, 20, 30),
+        text_primary=(245, 250, 255),
+        text_secondary=(195, 215, 230),
+    ),
+    Theme(
+        name="royal_violet",
+        bg_top=(24, 14, 42),
+        bg_bottom=(46, 24, 76),
+        panel_bg=(56, 30, 92),
+        card_bg=(70, 38, 114),
+        accent=(244, 114, 182),
+        accent_text=(24, 10, 32),
+        text_primary=(252, 246, 255),
+        text_secondary=(222, 206, 242),
+    ),
+]
+
+THUMBNAIL_CREATIVES: List[str] = [
+    "hero_center",
+    "split_badge",
+    "diagonal_card",
+    "ribbon_top",
 ]
 
 
@@ -89,6 +140,7 @@ class LongVideoScript:
     description_intro: str
     tags: List[str]
     slides: List[Slide]
+    creative_style: str = "hero_center"
 
 
 def trim_tags_to_limit(tags: List[str], max_chars: int = 480) -> List[str]:
@@ -101,7 +153,6 @@ def trim_tags_to_limit(tags: List[str], max_chars: int = 480) -> List[str]:
         key = tag.lower()
         if not tag or key in seen:
             continue
-        # Multi-word tags count quotes + comma in YouTube's 500-char tag budget.
         cost = len(tag) + (3 if " " in tag else 1)
         if used + cost > max_chars:
             continue
@@ -133,7 +184,7 @@ def _coupon_steps_slide(code: str, site: str) -> Slide:
         headline=f"Save Instantly With Code {code}",
         bullets=[
             f"Visit {site} to access JEE mock tools and the direct Quizrr test series link.",
-            "Choose your JEE Mains or Advanced Quizrr Test Series batch on MathonGo.",
+            "Choose your JEE Mains, Advanced, BITSAT, or NEET Quizrr batch on MathonGo.",
             f"Enter coupon code {code} in the referral/coupon box at checkout to unlock the discount.",
         ],
         voiceover=(
@@ -159,7 +210,7 @@ def _cta_slide(code: str, site: str) -> Slide:
         voiceover=(
             f"To wrap up, check out {site} using the link in the description, and whenever you enroll "
             f"in the MathonGo Quizrr Test Series, apply coupon code {code} for the maximum available "
-            "discount. Subscribe for daily JEE mock strategies, and all the best for your exam!"
+            "discount. Subscribe for daily exam strategies, and all the best for your preparation!"
         ),
         layout="cta",
     )
@@ -192,26 +243,26 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
     topics = [
         (
             "complete_quizrr_review",
-            "MathonGo Coupon Code 2027",
-            f"MathonGo Coupon Code 2027 | Use Code {code} | {site}",
-            "MATHONGO COUPON 2027",
-            f"CODE: {code}",
-            f"Complete breakdown of the MathonGo Quizrr JEE Test Series, how to pair it with {site}, and how to apply coupon code {code} for an instant discount.",
+            "MathonGo Quizrr Best Test Series Coupon",
+            f"MathonGo Quizrr Best Test Series Coupon | {code} | {site}",
+            "BEST TEST SERIES DISCOUNT",
+            "QUIZRR 2027 GUIDE",
+            f"Complete breakdown of why MathonGo Quizrr is rated the best JEE test series, how to pair it with {site}, and how to apply coupon code {code} for maximum discount.",
             [
                 Slide(
-                    chapter="MathonGo Coupon Code 2027 Intro",
+                    chapter="MathonGo Quizrr Best Test Series Coupon Intro",
                     badge="JEE MOCK TEST MASTERCLASS",
                     headline="Why Mock Tests Decide Your JEE Percentile",
                     bullets=[
                         "Syllabus coverage alone rarely crosses 98 percentile without timed practice.",
-                        f"Today: Why MathonGo Quizrr works + free JEE tools on {site}.",
+                        f"Today: Why MathonGo Quizrr stands out + free mock tools on {site}.",
                         f"Plus step-by-step guide to save with coupon code {code}.",
                     ],
                     voiceover=(
-                        "Welcome back! If you are preparing for JEE Mains, you already know that reading notes "
-                        "and solving untimed questions is only half the battle. In the next two minutes, we will "
-                        f"cover why MathonGo's Quizrr test series stands out, how to combine it with {site}, "
-                        f"and how to apply coupon code {code} to save instantly."
+                        "Welcome back! If you are preparing for JEE Mains, reading notes and solving "
+                        "untimed questions is only half the battle. In the next two minutes, we cover "
+                        f"why MathonGo's Quizrr test series leads the pack, how to pair it with {site}, "
+                        f"and how to apply coupon code {code} for the maximum discount."
                     ),
                     layout="title",
                 ),
@@ -220,15 +271,15 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     badge="PROBLEM WITH GENERIC MOCKS",
                     headline="Avoid Outdated or Overly Tough Test Series",
                     bullets=[
-                        "Many coaching tests reuse 5-year-old patterns that don't match NTA shifts.",
+                        "Many coaching tests reuse 5-year-old patterns that miss recent NTA shifts.",
                         "Overly difficult mocks trigger panic; overly easy mocks create false confidence.",
-                        "Quizrr is calibrated around recent JEE Mains weightage and lengthy Maths trends.",
+                        "Quizrr stays calibrated around current JEE Mains weightage and lengthy Maths.",
                     ],
                     voiceover=(
-                        "The biggest trap students fall into is picking a random test series. Overly tough "
-                        "coaching papers kill your confidence before exam day, while overly easy papers hide "
-                        "your weak spots. MathonGo Quizrr stays closely aligned with recent NTA JEE Mains "
-                        "difficulty, including realistic Physics, NCERT-driven Chemistry, and lengthy Maths."
+                        "The biggest trap students fall into is picking an outdated test series. Overly "
+                        "tough coaching papers wreck your confidence, while overly easy ones hide weak "
+                        "spots. MathonGo Quizrr stays aligned with recent NTA difficulty, NCERT-heavy "
+                        "Chemistry, and realistic lengthy Mathematics."
                     ),
                 ),
                 Slide(
@@ -238,27 +289,12 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     bullets=[
                         "Question-by-question time tracking reveals hidden time-sinks immediately.",
                         "Chapter-wise accuracy charts show exactly which topics need revision.",
-                        "Compare your attempt strategy against top percentile benchmarks.",
+                        "Compare your attempt pacing against top percentile benchmarks.",
                     ],
                     voiceover=(
-                        "What really separates Quizrr from a plain PDF paper is the analytics dashboard. "
-                        "After every mock, you see exactly how many minutes you spent per question, which "
-                        "chapters caused negative marks, and how many easy questions you left unattempted."
-                    ),
-                ),
-                Slide(
-                    chapter=f"Using {site}",
-                    badge=f"FREE JEE UTILITY • {site.upper()}",
-                    headline=f"Pair Your Mocks With {site}",
-                    bullets=[
-                        f"Visit {site} for quick JEE mock analysis and score-to-percentile planning.",
-                        "Track your weekly progress across full-length and chapter-wise tests.",
-                        f"Get direct verified access to Quizrr plus coupon code {code}.",
-                    ],
-                    voiceover=(
-                        f"To get even more out of your mock tests, check out {site}. It is built specifically "
-                        "for JEE aspirants to help you plan your mock targets, analyze scores, and keep your "
-                        f"preparation structured alongside your Quizrr test series."
+                        "What separates Quizrr from a plain PDF paper is the analytics dashboard. After "
+                        "every test, you see exact minutes spent per question, chapters causing negative "
+                        "marks, and easy questions you accidentally left unread."
                     ),
                 ),
                 _coupon_steps_slide(code, site),
@@ -267,14 +303,14 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "90_to_99_percentile_blueprint",
-            "MathonGo Test Series Coupon Code",
-            f"MathonGo Test Series Coupon Code | Code {code} | {site}",
+            "MathonGo Coupon Code 2027",
+            f"MathonGo Coupon Code 2027 | Use Code {code} | {site}",
             "90 → 99 %ILE BLUEPRINT",
             "SAVE ON QUIZRR",
-            f"A practical 4-step mock test analysis framework to push your JEE Mains score past 99 percentile using MathonGo Quizrr (code {code}) and {site}.",
+            f"A practical mock test analysis blueprint to push your JEE Mains score past 99 percentile using MathonGo Quizrr (code {code}) and {site}.",
             [
                 Slide(
-                    chapter="MathonGo Test Series Coupon Code Intro",
+                    chapter="MathonGo Coupon Code 2027 Intro",
                     badge="JEE PERCENTILE BLUEPRINT",
                     headline="How to Jump From 90 to 99 Percentile",
                     bullets=[
@@ -283,9 +319,9 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                         f"Learn the exact mock-review loop with {site} and code {code}.",
                     ],
                     voiceover=(
-                        "Stuck around 110 to 130 marks in JEE mocks even after studying all day? You are not "
-                        "alone. Jumping from 90 to 99 percentile rarely requires learning obscure chapters—it "
-                        f"comes from fixing how you attempt and review every mock. Let's break it down with {site}."
+                        "Stuck around 110 to 130 marks in JEE mocks even after studying all day? Jumping "
+                        "from 90 to 99 percentile rarely requires obscure chapters—it comes from fixing "
+                        f"how you attempt and review every test. Let's walk through it with {site}."
                     ),
                     layout="title",
                 ),
@@ -299,9 +335,9 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                         "Bucket 3: True conceptual gaps (revise theory + solve 20 PYQs).",
                     ],
                     voiceover=(
-                        "Right after finishing a mock, spend ninety minutes sorting every wrong and skipped "
-                        "question into three buckets: silly slips, forgotten formulas, and genuine concept gaps. "
-                        "Just eliminating Bucket 1 errors typically adds twenty to twenty-five marks within three mocks."
+                        "Right after finishing a mock, spend ninety minutes sorting wrong and skipped "
+                        "questions into silly slips, forgotten formulas, and concept gaps. Fixing Bucket 1 "
+                        "errors alone typically adds twenty to twenty-five marks within three mocks."
                     ),
                 ),
                 Slide(
@@ -314,24 +350,9 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                         f"Use {site} to map how each 10-mark gain shifts your expected percentile.",
                     ],
                     voiceover=(
-                        "Next, use Quizrr's chapter-wise accuracy report to spot high-weightage chapters where "
-                        "your accuracy is below seventy percent. Re-test those chapters immediately, and use "
-                        f"{site} to see how each ten-mark improvement shifts your expected JEE percentile."
-                    ),
-                ),
-                Slide(
-                    chapter="Locking Exam Temperament",
-                    badge="STEP 3 • EXAM SIMULATION",
-                    headline="Rehearse the Exact 9 AM & 3 PM Slots",
-                    bullets=[
-                        "Take at least one full-length CBT mock per week in real exam hours.",
-                        "Practice the two-round paper attempt rule so lengthy Maths never traps you.",
-                        "Consistency across 15+ full mocks removes exam-day anxiety.",
-                    ],
-                    voiceover=(
-                        "Finally, take your full-length mocks in the exact nine AM or three PM JEE slot on a "
-                        "computer screen. When you have already completed fifteen full CBT mocks on Quizrr, "
-                        "the real NTA exam feels like just another routine practice test."
+                        "Next, use Quizrr's chapter-wise accuracy chart to spot high-weightage topics "
+                        "below seventy percent accuracy. Re-test those chapters immediately and track your "
+                        f"score progression with {site}."
                     ),
                 ),
                 _coupon_steps_slide(code, site),
@@ -344,21 +365,21 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
             f"MathonGo Quizrr Pass Coupon Code | Apply {code} | {site}",
             "3-HOUR JEE TIME SPLIT",
             "45-60-75 MIN",
-            f"Master the 45-60-75 minute JEE Mains exam split, practice it on MathonGo Quizrr with code {code}, and track your mock benchmarks on {site}.",
+            f"Master the proven 45-60-75 minute JEE Mains time split, practice it on MathonGo Quizrr with code {code}, and benchmark scores on {site}.",
             [
                 Slide(
                     chapter="MathonGo Quizrr Pass Coupon Code Intro",
-                    badge="EXAM DAY STRATEGY",
+                    badge="EXAM DAY PACING",
                     headline="Master the 3-Hour JEE Mains Clock",
                     bullets=[
                         "Poor time pacing leaves 5 to 8 easy questions completely unread.",
-                        "Learn the proven 45–60–75 minute subject split used by 99%ilers.",
+                        "Learn the 45–60–75 minute subject split used by 99%ilers.",
                         f"Train your timing with MathonGo Quizrr (code {code}) and {site}.",
                     ],
                     voiceover=(
-                        "Have you ever finished a JEE mock only to realize there were six easy questions at the "
-                        "end you never even saw? That is a pacing problem, not a knowledge problem. Here is the "
-                        f"exact three-hour time split to practice on MathonGo Quizrr alongside {site}."
+                        "Ever finished a JEE paper only to discover six easy questions at the end you "
+                        "never even read? That is a pacing problem, not a knowledge problem. Here is the "
+                        f"three-hour time split to rehearse on Quizrr along with {site}."
                     ),
                     layout="title",
                 ),
@@ -369,12 +390,12 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     bullets=[
                         "Start with Chemistry to bank fast marks and build early momentum.",
                         "Move to Physics for steady formula-based scoring in the middle hour.",
-                        "Save 75 full minutes for lengthy JEE Mains Maths calculations.",
+                        "Reserve 75 full minutes for lengthy JEE Mains Maths calculations.",
                     ],
                     voiceover=(
-                        "Start with Chemistry and cap it at forty-five minutes to build fast momentum. Spend the "
-                        "next sixty minutes on Physics, keeping an eye on direct formula applications. That leaves "
-                        "a full seventy-five minutes for JEE Mains Maths so you never rush lengthy algebra or calculus."
+                        "Cap Chemistry at forty-five minutes for fast momentum, spend sixty minutes on "
+                        "Physics for clean formula scoring, and keep seventy-five full minutes for "
+                        "lengthy JEE Maths calculations so you never panic near the bell."
                     ),
                 ),
                 Slide(
@@ -384,26 +405,12 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     bullets=[
                         "If no clear path appears in 90 seconds, mark for review and move on.",
                         "Complete Round 1 across all easy questions before touching tough numericals.",
-                        "Quizrr's per-question timer report shows exactly where your ego cost you marks.",
+                        "Quizrr's per-question timer report pinpoints every single time trap.",
                     ],
                     voiceover=(
-                        "Follow the two-minute ego rule: if you cannot see a clean path within ninety seconds, "
-                        "mark the question for review and move forward. Afterward, check Quizrr's per-question "
-                        "time breakdown to catch every single time trap."
-                    ),
-                ),
-                Slide(
-                    chapter=f"Track Progress on {site}",
-                    badge=f"SMART TRACKING • {site.upper()}",
-                    headline=f"Benchmark Your Score Growth at {site}",
-                    bullets=[
-                        f"Head to {site} to explore JEE mock tools and score insights.",
-                        "Log your subject-wise scores after every weekly full test.",
-                        f"Enroll in MathonGo Quizrr using code {code} to start timed CBT mocks today.",
-                    ],
-                    voiceover=(
-                        f"Pair your weekly mocks with {site} to track how your subject-wise timing and total "
-                        f"marks improve over time, and use coupon code {code} when joining MathonGo Quizrr."
+                        "Follow the two-minute ego rule: if a question stalls at ninety seconds, mark it "
+                        "for review and move ahead. Afterward, inspect Quizrr's per-question timer chart "
+                        "to eliminate time sinks before exam day."
                     ),
                 ),
                 _coupon_steps_slide(code, site),
@@ -416,7 +423,7 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
             f"MathonGo JEE Main Test Series Coupon | Code {code} | {site}",
             "FIX NEGATIVE MARKING",
             "88%+ ACCURACY",
-            f"Stop losing 30 to 40 marks to careless guesses in JEE Mains. Use accuracy tracking on MathonGo Quizrr (code {code}) and {site}.",
+            f"Stop losing 30+ marks to careless guesses in JEE Mains. Improve accuracy with MathonGo Quizrr analytics (code {code}) and {site}.",
             [
                 Slide(
                     chapter="MathonGo JEE Main Test Series Coupon Intro",
@@ -428,9 +435,9 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                         f"Fix accuracy systematically with Quizrr (code {code}) and {site}.",
                     ],
                     voiceover=(
-                        "Ten careless wrong answers in JEE Mains do not just subtract ten marks—they cost you "
-                        "fifty potential marks and thousands of ranks. Today we will look at how to push your "
-                        f"accuracy above eighty-five percent using MathonGo Quizrr and {site}."
+                        "Ten careless wrong answers in JEE Mains do not just subtract ten marks—they cost "
+                        "fifty potential marks and thousands of ranks. Here is how to raise your accuracy "
+                        f"above eighty-five percent using MathonGo Quizrr and {site}."
                     ),
                     layout="title",
                 ),
@@ -441,12 +448,12 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     bullets=[
                         "Only attempt MCQs when you can eliminate at least two wrong options cleanly.",
                         "Double-check signs, units, and integer rounding before clicking Save & Next.",
-                        "Quizrr highlights your accuracy separately for Physics, Chemistry, and Maths.",
+                        "Quizrr tracks your accuracy separately for Physics, Chemistry, and Maths.",
                     ],
                     voiceover=(
-                        "Start separating blind guesses from genuine eliminations. On numerical questions, always "
-                        "verify units and sign conventions before locking your answer. Quizrr's subject-wise "
-                        "accuracy chart immediately shows which subject is draining your score."
+                        "Separate blind guesses from clean eliminations. On numerical questions, verify "
+                        "units and signs before locking your answer. Quizrr breaks down accuracy per "
+                        "subject so you instantly spot where negative marks leak."
                     ),
                 ),
                 Slide(
@@ -455,13 +462,13 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     headline="Review Your Mistake Book Before Every Mock",
                     bullets=[
                         "Write one-line takeaways for every repeated mistake after each test.",
-                        "Read the last 2 pages of your mistake notebook 30 minutes before your next mock.",
-                        f"Use {site} alongside Quizrr to monitor your accuracy curve every week.",
+                        "Read the last 2 pages of your mistake notebook 30 minutes before a mock.",
+                        f"Use {site} alongside Quizrr to monitor your accuracy curve weekly.",
                     ],
                     voiceover=(
-                        "Keep a slim mistake notebook with one-line lessons from every mock test. Reading just "
-                        "the last two pages thirty minutes before your next Quizrr mock prevents repeating the "
-                        f"exact same traps, and {site} helps you keep your target score front and center."
+                        "Keep a slim mistake notebook with one-line rules from each test. Reading the "
+                        "last two pages thirty minutes before your next Quizrr mock stops repeated "
+                        f"silly traps, while {site} keeps your mock workflow organized."
                     ),
                 ),
                 _coupon_steps_slide(code, site),
@@ -470,14 +477,14 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "chapter_vs_full_mocks",
-            "MathonGo BITSAT & NEET Coupon Code",
-            f"MathonGo BITSAT & NEET Coupon Code | Use {code} | {site}",
+            "MathonGo Test Series Discount Code",
+            f"MathonGo Test Series Discount Code | {code} | {site}",
             "CHAPTER vs FULL MOCKS",
             "MOCK ROADMAP",
-            f"Not sure whether to take chapter-wise tests or full-syllabus mocks right now? Follow this practical JEE testing roadmap with {site} and code {code}.",
+            f"Not sure whether to take chapter tests or full-syllabus mocks right now? Follow this phased JEE roadmap with {site} and MathonGo code {code}.",
             [
                 Slide(
-                    chapter="MathonGo BITSAT & NEET Coupon Code Intro",
+                    chapter="MathonGo Test Series Discount Code Intro",
                     badge="JEE TESTING ROADMAP",
                     headline="Chapter Tests vs Full Mocks: What to Take Now",
                     bullets=[
@@ -486,9 +493,9 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                         f"Plan your schedule with {site} and save on Quizrr using code {code}.",
                     ],
                     voiceover=(
-                        "One of the most common JEE questions is: should I finish my whole syllabus before taking "
-                        "full mocks? The short answer is no. Here is the exact phased testing roadmap to follow "
-                        f"on MathonGo Quizrr along with {site}."
+                        "One of the most common JEE questions is whether to finish the whole syllabus "
+                        "before taking full mocks. The short answer is no. Here is the exact phased "
+                        f"testing roadmap to follow on MathonGo Quizrr with {site}."
                     ),
                     layout="title",
                 ),
@@ -502,9 +509,9 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                         "Quizrr bundles chapter, part, and full tests in one organized dashboard.",
                     ],
                     voiceover=(
-                        "If you have completed under sixty-five percent of your syllabus, take a sixty-minute "
-                        "chapter test right after finishing each chapter, and add a part-syllabus test every "
-                        "two weeks. Quizrr includes all three tiers inside one clean platform."
+                        "If you are under sixty-five percent syllabus completion, take a sixty-minute "
+                        "chapter test right after each topic and add a part-syllabus test every two "
+                        "weeks inside Quizrr's structured test planner."
                     ),
                 ),
                 Slide(
@@ -514,12 +521,355 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     bullets=[
                         "Start full mocks once you hit 65–70% syllabus—never wait for perfection.",
                         "Attempt recent JEE previous year papers as timed CBT mocks on Quizrr.",
-                        f"Check {site} for JEE mock utilities and score benchmarks.",
+                        f"Check {site} for mock utilities and score benchmarks.",
                     ],
                     voiceover=(
-                        "The moment you cross sixty-five percent syllabus coverage, start taking at least one "
-                        "full three-hour mock every week, mixing predicted papers with previous year shifts. "
-                        f"Pair that with {site} to track your percentile trajectory week by week."
+                        "The moment you cross sixty-five percent coverage, start weekly three-hour full "
+                        "mocks mixing predicted papers with previous year shifts, and pair your score "
+                        f"tracking with {site}."
+                    ),
+                ),
+                _coupon_steps_slide(code, site),
+                _cta_slide(code, site),
+            ],
+        ),
+        (
+            "droppers_recovery_plan",
+            "MathonGo Referral Code 2027",
+            f"MathonGo Referral Code 2027 | Dropper Guide {code} | {site}",
+            "DROPPER 99%ILE PLAN",
+            "DROPPER ROADMAP",
+            f"A focused JEE dropper mock-test strategy to fix past attempt mistakes using MathonGo Quizrr (code {code}) and {site}.",
+            [
+                Slide(
+                    chapter="MathonGo Referral Code 2027 Intro",
+                    badge="DROPPER COMEBACK GUIDE",
+                    headline="How Droppers Turn One Year Into 99+ Percentile",
+                    bullets=[
+                        "Droppers don't need passive lectures—they need rapid timed testing loops.",
+                        "Pair weekly CBT mocks with targeted revision of weak chapters.",
+                        f"Get started on {site} and save on Quizrr with referral code {code}.",
+                    ],
+                    voiceover=(
+                        "If you are taking a drop year for JEE, your biggest advantage is already having "
+                        "seen the syllabus once. The fastest way to jump from eighty-five to ninety-nine "
+                        f"percentile is aggressive timed testing on Quizrr paired with {site}."
+                    ),
+                    layout="title",
+                ),
+                Slide(
+                    chapter="Audit Your Previous Attempt",
+                    badge="DIAGNOSE FIRST",
+                    headline="Fix Why Marks Dropped Last Year",
+                    bullets=[
+                        "Identify whether speed, silly errors, or incomplete chapters hurt your score.",
+                        "Use Quizrr chapter tests on weekends to verify every revised unit.",
+                        "Avoid endlessly re-watching full 2-hour theory videos on known topics.",
+                    ],
+                    voiceover=(
+                        "Start by auditing what actually cost you marks in your previous attempt—was it "
+                        "slow Maths, weak Organic Chemistry, or exam pressure? Test each revised chapter "
+                        "immediately on Quizrr instead of re-watching old lectures."
+                    ),
+                ),
+                Slide(
+                    chapter="Two-Mock Weekly Cadence",
+                    badge="MOMENTUM SYSTEM",
+                    headline="Build Stamina Before January Attempt",
+                    bullets=[
+                        "Run one part-test mid-week and one full-syllabus mock every Sunday.",
+                        "Log every weak concept into a rapid Sunday evening revision sprint.",
+                        f"Use {site} to track weekly score gains and keep code {code} handy.",
+                    ],
+                    voiceover=(
+                        "Lock in a two-test weekly rhythm—one part test mid-week and one full mock on "
+                        f"Sunday. Review errors the same evening and track your upward trend on {site}."
+                    ),
+                ),
+                _coupon_steps_slide(code, site),
+                _cta_slide(code, site),
+            ],
+        ),
+        (
+            "jee_advanced_quizrr_bridge",
+            "MathonGo JEE Advanced Coupon Code",
+            f"MathonGo JEE Advanced Coupon Code | {code} | {site}",
+            "JEE ADVANCED TEST SERIES",
+            "ADVANCED PREP",
+            f"How to transition from JEE Mains to JEE Advanced multi-concept testing on MathonGo Quizrr using coupon code {code} and {site}.",
+            [
+                Slide(
+                    chapter="MathonGo JEE Advanced Coupon Code Intro",
+                    badge="IIT JEE ADVANCED STRATEGY",
+                    headline="Bridge the Gap From JEE Mains to Advanced",
+                    bullets=[
+                        "JEE Advanced rewards multi-concept depth and partial-marking awareness.",
+                        "Train for Paper 1 + Paper 2 stamina in a single 6-hour simulation day.",
+                        f"Explore mock utilities at {site} and unlock Quizrr with code {code}.",
+                    ],
+                    voiceover=(
+                        "Preparing for JEE Advanced requires a completely different mindset from JEE Mains. "
+                        "Instead of rushing seventy-five questions, you need multi-concept stamina and "
+                        f"smart question selection—here is how Quizrr and {site} help you train."
+                    ),
+                    layout="title",
+                ),
+                Slide(
+                    chapter="Master Multiple-Correct & Matrix Types",
+                    badge="PATTERN MASTERY",
+                    headline="Avoid Negative Marks in Partial-Marking Sets",
+                    bullets=[
+                        "Learn when to take +1/+2 partial credit instead of risking -2 on uncertain options.",
+                        "Practice paragraph, integer, and matrix-match formats under strict timers.",
+                        "Quizrr Advanced mocks mirror real IIT paper-2 fatigue accurately.",
+                    ],
+                    voiceover=(
+                        "In multiple-correct questions, knowing when to stop at two confident options "
+                        "protects your rank. Quizrr's JEE Advanced mocks simulate both Paper 1 and Paper 2 "
+                        "so six-hour exam fatigue never catches you off guard."
+                    ),
+                ),
+                Slide(
+                    chapter="Deep Solution Review",
+                    badge="QUALITY OVER QUANTITY",
+                    headline="Spend 3 Hours Analyzing Every 6-Hour Mock",
+                    bullets=[
+                        "Re-solve missed multi-concept problems without peeking at solutions first.",
+                        "Note cross-topic links like Electrostatics mixed with Rotational Mechanics.",
+                        f"Combine {site} planning tools with Quizrr analytics for steady rank jumps.",
+                    ],
+                    voiceover=(
+                        "Spend at least three hours dissecting each Advanced mock—re-attempt missed "
+                        "problems untimed before reading solutions, and pair your progress tracking "
+                        f"with {site}."
+                    ),
+                ),
+                _coupon_steps_slide(code, site),
+                _cta_slide(code, site),
+            ],
+        ),
+        (
+            "bitsat_speed_accuracy_guide",
+            "MathonGo BITSAT Test Series Coupon",
+            f"MathonGo BITSAT Test Series Coupon | {code} | {site}",
+            "BITSAT 300+ STRATEGY",
+            "BITSAT 300+ PLAN",
+            f"Crack BITSAT 300+ score with 130-question speed drills, bonus-question strategy, MathonGo Quizrr (code {code}), and {site}.",
+            [
+                Slide(
+                    chapter="MathonGo BITSAT Test Series Coupon Intro",
+                    badge="BITSAT SPEED & ACCURACY",
+                    headline="How to Score 300+ in BITSAT With Timed Mocks",
+                    bullets=[
+                        "130 questions in 180 minutes demands ~80 seconds per question.",
+                        "English Proficiency & Logical Reasoning are free marks if practiced timed.",
+                        f"Get BITSAT mock prep via {site} and save on Quizrr using code {code}.",
+                    ],
+                    voiceover=(
+                        "BITSAT is a pure speed-and-accuracy sprint—one hundred and thirty questions in "
+                        "three hours, plus twelve bonus questions if you finish early. Here is how to "
+                        f"train for 300-plus on Quizrr along with {site}."
+                    ),
+                    layout="title",
+                ),
+                Slide(
+                    chapter="Bank English & Logical Reasoning First",
+                    badge="EASY 90 MARKS",
+                    headline="Don't Ignore the 30 Non-PCM Questions",
+                    bullets=[
+                        "30 questions in English and LR carry 90 full marks with minimal calculation.",
+                        "Practicing 10+ full BITSAT CBT tests builds instant pattern recognition.",
+                        "Quizrr includes dedicated BITSAT full mocks with realistic screen layout.",
+                    ],
+                    voiceover=(
+                        "Thirty questions in English and Logical Reasoning give ninety marks in under "
+                        "twenty-five minutes if you practice them consistently inside Quizrr's BITSAT "
+                        "mock interface."
+                    ),
+                ),
+                Slide(
+                    chapter="When to Unlock the 12 Bonus Questions",
+                    badge="BONUS SECTION RULE",
+                    headline="Aim for 115+ Solid Attempts Before Guessing",
+                    bullets=[
+                        "Never blindly guess 25 questions just to open the 12 bonus problems.",
+                        "Only go for bonus questions when fewer than 8–10 guesses are needed.",
+                        f"Track your BITSAT attempt ratio alongside JEE prep at {site}.",
+                    ],
+                    voiceover=(
+                        "Only push for the twelve bonus questions when your genuine attempts already "
+                        "cross one hundred and fifteen—otherwise blind negative marks erase the bonus "
+                        f"gain. Use {site} and Quizrr mocks to test your exact cutoff."
+                    ),
+                ),
+                _coupon_steps_slide(code, site),
+                _cta_slide(code, site),
+            ],
+        ),
+        (
+            "neet_ncert_mock_strategy",
+            "MathonGo NEET Test Series Coupon",
+            f"MathonGo NEET Test Series Coupon | Use {code} | {site}",
+            "NEET 650+ MOCK GUIDE",
+            "NEET 650+ GUIDE",
+            f"Boost your NEET UG score past 650 using NCERT-focused test analysis, MathonGo Quizrr coupon code {code}, and {site}.",
+            [
+                Slide(
+                    chapter="MathonGo NEET Test Series Coupon Intro",
+                    badge="NEET UG SCORE BOOSTER",
+                    headline="How High-Frequency Mocks Push NEET Past 650",
+                    bullets=[
+                        "Biology speed determines how much calm time remains for Physics numericals.",
+                        "Every mock must expose missed NCERT lines, tables, and diagrams.",
+                        f"Check {site} and apply code {code} for MathonGo Quizrr discounts.",
+                    ],
+                    voiceover=(
+                        "In NEET UG, clearing six hundred and fifty comes down to finishing Biology "
+                        "accurately in under fifty minutes so Physics and Chemistry never feel rushed. "
+                        f"Let's look at how Quizrr mocks and {site} sharpen that speed."
+                    ),
+                    layout="title",
+                ),
+                Slide(
+                    chapter="45-Minute Biology Precision",
+                    badge="SPEED + NCERT RECALL",
+                    headline="Treat Every Wrong Bio Question as an NCERT Highlight",
+                    bullets=[
+                        "Highlight the exact NCERT paragraph behind every assertion-reason mistake.",
+                        "Review statement-based questions weekly so wording traps never fool you.",
+                        "Timed chapter tests lock in Genetics, Ecology, and Human Physiology.",
+                    ],
+                    voiceover=(
+                        "Whenever you miss a Biology statement or assertion-reason question in a mock, "
+                        "immediately highlight that exact line in your NCERT textbook so you never miss "
+                        "the same concept twice."
+                    ),
+                ),
+                Slide(
+                    chapter="Physics Formula & Calculation Drill",
+                    badge="PREVENT TIME CRUNCH",
+                    headline="Leave 70 Clean Minutes for NEET Physics",
+                    bullets=[
+                        "Practice fast decimal approximations to avoid silly arithmetic slips.",
+                        "Track Physics vs Chemistry time splits across weekly full-syllabus tests.",
+                        f"Visit {site} for study utilities and grab Quizrr at a discount with {code}.",
+                    ],
+                    voiceover=(
+                        "Keep seventy clean minutes for Physics calculations and track your subject-wise "
+                        f"speed after every full mock. Head to {site} and use code {code} to enroll."
+                    ),
+                ),
+                _coupon_steps_slide(code, site),
+                _cta_slide(code, site),
+            ],
+        ),
+        (
+            "pyq_vs_predicted_mocks",
+            "MathonGo Promo Code 2027",
+            f"MathonGo Promo Code 2027 | Quizrr Offer {code} | {site}",
+            "PYQs vs QUIZRR MOCKS",
+            "PYQs + MOCKS",
+            f"Should you solve previous year papers as mocks or take predicted Quizrr papers? Balance both using {site} and promo code {code}.",
+            [
+                Slide(
+                    chapter="MathonGo Promo Code 2027 Intro",
+                    badge="SMART TEST MIX",
+                    headline="PYQ Papers vs Predicted Mocks: The Ideal 50-50 Mix",
+                    bullets=[
+                        "PYQs calibrate your baseline to real NTA difficulty and trap styles.",
+                        "Predicted mocks stop score inflation from questions you already saw in class.",
+                        f"Balance both cleanly with {site} and MathonGo promo code {code}.",
+                    ],
+                    voiceover=(
+                        "Students often ask whether previous year papers are enough or if they need a "
+                        "predicted test series too. The truth is you need both—here is the ideal fifty-fifty "
+                        f"mix using Quizrr and {site}."
+                    ),
+                    layout="title",
+                ),
+                Slide(
+                    chapter="Why PYQs Alone Can Mislead You",
+                    badge="THE FAMILIARITY BIAS",
+                    headline="Seen-Before Questions Inflate Your Practice Score",
+                    bullets=[
+                        "Coaching sheets already reuse famous 2022–2025 PYQs in homework.",
+                        "Scoring 190 on familiar PYQs can hide weak unseen problem-solving speed.",
+                        "Fresh Quizrr mocks test true exam-hall adaptability under pressure.",
+                    ],
+                    voiceover=(
+                        "Because most coaching modules already include famous previous year questions, "
+                        "taking only PYQs can inflate your confidence. Fresh predicted mocks on Quizrr "
+                        "force your brain to solve genuinely unseen twists on the clock."
+                    ),
+                ),
+                Slide(
+                    chapter="The Winning Alternating Schedule",
+                    badge="WEEKLY ROUTINE",
+                    headline="Alternate Recent NTA Shifts With Fresh Quizrr Papers",
+                    bullets=[
+                        "Week A: Attempt a recent January/April NTA shift in real CBT mode.",
+                        "Week B: Attempt a brand-new Quizrr full test and compare percentile.",
+                        f"Bookmark {site} for mock prep tools and use code {code} on Quizrr.",
+                    ],
+                    voiceover=(
+                        "Alternate one recent NTA shift paper with one fresh Quizrr predicted paper "
+                        f"every week. Pair that rhythm with {site} to see your true percentile range."
+                    ),
+                ),
+                _coupon_steps_slide(code, site),
+                _cta_slide(code, site),
+            ],
+        ),
+        (
+            "last_60_days_revision_sprint",
+            "Best MathonGo Discount Coupon Code",
+            f"Best MathonGo Discount Coupon Code | {code} | {site}",
+            "60-DAY REVISION SPRINT",
+            "60-DAY SPRINT",
+            f"Final 60-day JEE revision & mock test sprint plan using MathonGo Quizrr (discount code {code}) and {site}.",
+            [
+                Slide(
+                    chapter="Best MathonGo Discount Coupon Code Intro",
+                    badge="FINAL 60-DAY COUNTDOWN",
+                    headline="The Final 60-Day JEE Revision & Mock Blueprint",
+                    bullets=[
+                        "Shift from learning brand-new low-weightage topics to high-yield mastery.",
+                        "Combine rapid formula recall with 12–15 timed full-syllabus mocks.",
+                        f"Use {site} and MathonGo discount code {code} to power your final stretch.",
+                    ],
+                    voiceover=(
+                        "With sixty days left for your target exam, random studying is the biggest "
+                        "rank killer. Here is a structured mock-and-revision sprint using MathonGo Quizrr "
+                        f"and {site} to lock in your peak score."
+                    ),
+                    layout="title",
+                ),
+                Slide(
+                    chapter="Days 1–30: Fix High-Weightage Leaks",
+                    badge="FIRST 30 DAYS",
+                    headline="2 Full Mocks/Week + Targeted Chapter Tests",
+                    bullets=[
+                        "Take full CBT mocks every Wednesday and Sunday morning.",
+                        "Spend Thursday and Monday patching the top 3 weakest chapters found.",
+                        "Use Quizrr chapter analytics to skip already-mastered topics.",
+                    ],
+                    voiceover=(
+                        "For the first thirty days, take two full mocks every week and dedicate the "
+                        "following days solely to fixing your top three leaking high-weightage chapters."
+                    ),
+                ),
+                Slide(
+                    chapter="Days 31–60: Peak Exam Rhythm",
+                    badge="FINAL 30 DAYS",
+                    headline="Simulate Exact Exam Slots & Rapid Formula Loops",
+                    bullets=[
+                        "Test strictly at 9 AM or 3 PM so your biological clock peaks on time.",
+                        "Revise short notes and error logs nightly for 45 minutes.",
+                        f"Visit {site} and apply code {code} to join Quizrr before slots fill.",
+                    ],
+                    voiceover=(
+                        "In the final thirty days, write mocks strictly in the real nine AM or three PM "
+                        f"exam slots, revise short notes nightly, and check {site} with coupon code {code}."
                     ),
                 ),
                 _coupon_steps_slide(code, site),
@@ -549,11 +899,20 @@ def pick_daily_script_and_theme(
     day_index: int | None = None,
     coupon: str | None = None,
     website: str | None = None,
+    channel_offset: int | None = None,
 ) -> tuple[LongVideoScript, Theme]:
     scripts = build_long_scripts(coupon=coupon, website=website)
+    offset = int(os.getenv("CHANNEL_OFFSET", "0")) if channel_offset is None else channel_offset
     if day_index is None:
         now = datetime.datetime.now(datetime.timezone.utc)
         # Split UTC day into morning (<10:00 UTC) and evening (>=10:00 UTC) slots for 2 uploads/day.
         slot = 0 if now.hour < 10 else 1
-        day_index = (now.timetuple().tm_yday * 2) + slot
-    return scripts[day_index % len(scripts)], THEMES[day_index % len(THEMES)]
+        base_slot = (now.timetuple().tm_yday * 2) + slot
+        effective_index = (base_slot * 3) + offset
+    else:
+        effective_index = day_index + offset
+
+    creative = THUMBNAIL_CREATIVES[effective_index % len(THUMBNAIL_CREATIVES)]
+    script = replace(scripts[effective_index % len(scripts)], creative_style=creative)
+    theme = THEMES[effective_index % len(THEMES)]
+    return script, theme

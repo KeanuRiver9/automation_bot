@@ -11,33 +11,77 @@ on:
         description: "Video privacy (public, unlisted, private)"
         required: false
         default: "public"
+      channel:
+        description: "Target channel (all, ch1, ch2, ch3)"
+        required: false
+        default: "all"
 
 jobs:
   generate-and-upload:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: ch1
+            coupon: "MG27P89"
+            website: "pdftocbt.in"
+            token_secret: "YOUTUBE_REFRESH_TOKEN"
+            offset: "0"
+            voice: "en-IN-NeerjaNeural"
+            rate: "+4%"
+          - id: ch2
+            coupon: "MG27M7G"
+            website: "mathongo.me"
+            token_secret: "YOUTUBE_REFRESH_TOKEN_CH2"
+            offset: "1"
+            voice: "en-IN-PrabhatNeural"
+            rate: "+2%"
+          - id: ch3
+            coupon: "MG27VQL"
+            website: "jeemocklab.in"
+            token_secret: "YOUTUBE_REFRESH_TOKEN_CH3"
+            offset: "2"
+            voice: "en-GB-SoniaNeural"
+            rate: "+3%"
+
     steps:
+      - name: Check channel filter
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.channel != 'all' && github.event.inputs.channel != matrix.id }}
+        run: |
+          echo "Skipping ${{ matrix.id }} (selected ${{ github.event.inputs.channel }})"
+          exit 0
+
       - name: Checkout repository
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.id }}
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.id }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install FFmpeg & fonts
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.id }}
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
 
       - name: Install Python dependencies
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.id }}
         run: pip install -r requirements.txt
 
-      - name: Generate and upload daily long-format video
+      - name: Generate and upload daily long-format video (${{ matrix.id }})
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.id }}
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          COUPON_CODE: ${{ secrets.COUPON_CODE || 'MG27P89' }}
-          PROMO_WEBSITE: ${{ secrets.PROMO_WEBSITE || 'pdftocbt.in' }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets[matrix.token_secret] }}
+          COUPON_CODE: ${{ matrix.coupon }}
+          PROMO_WEBSITE: ${{ matrix.website }}
+          CHANNEL_OFFSET: ${{ matrix.offset }}
+          TTS_VOICE: ${{ matrix.voice }}
+          TTS_RATE: ${{ matrix.rate }}
           PRIVACY_STATUS: ${{ github.event.inputs.privacy_status || 'public' }}
         run: python generate_and_upload.py

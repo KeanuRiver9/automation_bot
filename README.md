@@ -40,8 +40,9 @@ Check `out/daily_long_video.mp4` and `out/thumbnail.png` before turning on live 
 2. Go to **Settings → Secrets and variables → Actions → New repository secret** and add:
    * `YOUTUBE_CLIENT_ID`
    * `YOUTUBE_CLIENT_SECRET`
-   * `YOUTUBE_REFRESH_TOKEN`
-   * *(Optional overrides — already defaulted to `MG27P89` and `pdftocbt.in`)*: `COUPON_CODE`, `PROMO_WEBSITE`
+   * `YOUTUBE_REFRESH_TOKEN` (Channel 1: `MG27P89` + `pdftocbt.in`)
+   * `YOUTUBE_REFRESH_TOKEN_CH2` (Channel 2: `MG27M7G` + `mathongo.me`)
+   * `YOUTUBE_REFRESH_TOKEN_CH3` (Channel 3: `MG27VQL` + `jeemocklab.in`)
 3. Open the **Actions** tab → **Daily MathonGo Long-Format YouTube Video** → **Run workflow** (choose `unlisted` or `private` for your first test).
 
-After that, it runs automatically **twice a day** at **10:00 AM IST** (`30 4 * * *` UTC) and **6:00 PM IST** (`30 12 * * *` UTC).
+After that, it runs automatically **twice a day** at **10:00 AM IST** (`30 4 * * *` UTC) and **6:00 PM IST** (`30 12 * * *` UTC) across all 3 channels with distinct topics, voices, color themes, and thumbnail creatives.

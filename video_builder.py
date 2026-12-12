@@ -233,6 +233,24 @@ def render_slide_frame(
     return out_png
 
 
+def _fit_font(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    max_width: int,
+    max_size: int,
+    min_size: int = 24,
+    bold: bool = True,
+) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    size = max_size
+    while size >= min_size:
+        font = _load_font(size, bold=bold)
+        bb = draw.textbbox((0, 0), text, font=font)
+        if (bb[2] - bb[0]) <= max_width:
+            return font
+        size -= 4
+    return _load_font(min_size, bold=bold)
+
+
 def render_thumbnail(
     script: LongVideoScript,
     theme: Theme,
@@ -242,75 +260,217 @@ def render_thumbnail(
 ) -> Path:
     img = _vertical_gradient(THUMB_W, THUMB_H, theme.bg_top, theme.bg_bottom)
     draw = ImageDraw.Draw(img)
+    style = getattr(script, "creative_style", "hero_center")
 
-    # Bold diagonal accent glow
-    draw.ellipse([THUMB_W - 420, -140, THUMB_W + 140, 420], fill=_blend(theme.bg_top, theme.accent, 0.22))
-    draw.ellipse([-160, THUMB_H - 360, 320, THUMB_H + 120], fill=_blend(theme.bg_bottom, theme.accent, 0.14))
-    draw.rounded_rectangle([32, 32, THUMB_W - 32, THUMB_H - 32], radius=28, outline=theme.accent, width=6)
+    if style == "split_badge":
+        draw.ellipse([-140, -140, 420, 420], fill=_blend(theme.bg_top, theme.accent, 0.16))
+        # Full-width top bar
+        draw.rectangle([0, 0, THUMB_W, 118], fill=_blend(theme.bg_top, (0, 0, 0), 0.3))
+        draw.rectangle([0, 114, THUMB_W, 122], fill=theme.accent)
+        top_txt = f"MATHONGO QUIZRR BEST TEST SERIES  •  {script.thumb_top}"
+        draw.text(
+            (THUMB_W // 2, 58),
+            top_txt,
+            font=_fit_font(draw, top_txt, THUMB_W - 80, 34),
+            fill=theme.text_primary,
+            anchor="mm",
+        )
 
-    # Top rotating topic badge
-    font_top = _load_font(34, bold=True)
-    bb = draw.textbbox((0, 0), script.thumb_top, font=font_top)
-    bw, bh = (bb[2] - bb[0]) + 64, (bb[3] - bb[1]) + 24
-    draw.rounded_rectangle(
-        [(THUMB_W - bw) // 2, 68, (THUMB_W + bw) // 2, 68 + bh],
-        radius=bh // 2,
-        fill=theme.card_bg,
-        outline=theme.accent,
-        width=3,
-    )
-    draw.text((THUMB_W // 2, 68 + bh // 2), script.thumb_top, font=font_top, fill=theme.accent, anchor="mm")
+        # Left column: MAX DISCOUNT + website
+        draw.rounded_rectangle([48, 152, 588, 630], radius=28, fill=theme.panel_bg, outline=theme.accent, width=4)
+        draw.rounded_rectangle([90, 184, 546, 236], radius=26, fill=theme.card_bg, outline=theme.accent, width=2)
+        draw.text((318, 210), "VERIFIED 2027 OFFER", font=_load_font(24, bold=True), fill=theme.accent, anchor="mm")
+        draw.text((318, 322), "MAX", font=_load_font(104, bold=True), fill=theme.accent, anchor="mm")
+        draw.text((318, 424), "DISCOUNT", font=_load_font(76, bold=True), fill=theme.text_primary, anchor="mm")
+        draw.rounded_rectangle([84, 508, 552, 594], radius=20, fill=theme.card_bg, outline=theme.accent, width=3)
+        draw.text((318, 551), website, font=_fit_font(draw, website, 420, 44), fill=theme.accent, anchor="mm")
 
-    # Huge highlighted coupon code hero box
-    draw.rounded_rectangle(
-        [100, 155, THUMB_W - 100, 405],
-        radius=32,
-        fill=theme.accent,
-        outline=theme.text_primary,
-        width=5,
-    )
-    draw.text(
-        (THUMB_W // 2, 200),
-        "USE MATHONGO COUPON CODE",
-        font=_load_font(28, bold=True),
-        fill=theme.accent_text,
-        anchor="mm",
-    )
-    code_size = 156 if len(coupon_code) <= 9 else 128
-    draw.text(
-        (THUMB_W // 2, 310),
-        coupon_code,
-        font=_load_font(code_size, bold=True),
-        fill=theme.accent_text,
-        anchor="mm",
-    )
+        # Right column: Huge highlighted coupon code card
+        draw.rounded_rectangle([616, 152, THUMB_W - 48, 630], radius=32, fill=theme.accent, outline=theme.text_primary, width=5)
+        rcx = (616 + THUMB_W - 48) // 2
+        draw.text((rcx, 224), "USE COUPON CODE", font=_load_font(34, bold=True), fill=theme.accent_text, anchor="mm")
+        draw.text(
+            (rcx, 382),
+            coupon_code,
+            font=_fit_font(draw, coupon_code, 540, 134),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+        draw.rounded_rectangle([676, 512, THUMB_W - 108, 592], radius=22, fill=theme.bg_top)
+        draw.text(
+            (rcx, 552),
+            script.thumb_main,
+            font=_fit_font(draw, script.thumb_main, 430, 32),
+            fill=theme.text_primary,
+            anchor="mm",
+        )
 
-    # Big MAX DISCOUNT + website highlight bar
-    draw.rounded_rectangle(
-        [100, 432, THUMB_W - 100, 552],
-        radius=24,
-        fill=theme.card_bg,
-        outline=theme.accent,
-        width=4,
-    )
-    font_max = _load_font(62, bold=True)
-    font_site = _load_font(52, bold=True)
-    left_txt = "MAX DISCOUNT"
-    sep_txt = f"  •  {website}"
-    w_left = draw.textbbox((0, 0), left_txt, font=font_max)[2]
-    w_sep = draw.textbbox((0, 0), sep_txt, font=font_site)[2]
-    start_x = (THUMB_W - (w_left + w_sep)) // 2
-    draw.text((start_x, 492), left_txt, font=font_max, fill=theme.accent, anchor="lm")
-    draw.text((start_x + w_left, 494), sep_txt, font=font_site, fill=theme.text_primary, anchor="lm")
+        draw.text(
+            (THUMB_W // 2, 674),
+            f"Apply Code {coupon_code} at Quizrr Checkout  •  {website}",
+            font=_load_font(28, bold=True),
+            fill=theme.text_secondary,
+            anchor="mm",
+        )
 
-    # Bottom rotating Quizrr angle line
-    draw.text(
-        (THUMB_W // 2, 616),
-        f"MathonGo Quizrr Test Series  •  {script.thumb_main}",
-        font=_load_font(34, bold=True),
-        fill=theme.text_secondary,
-        anchor="mm",
-    )
+    elif style == "diagonal_card":
+        draw.polygon([(0, 420), (THUMB_W, 180), (THUMB_W, THUMB_H), (0, THUMB_H)], fill=_blend(theme.bg_bottom, theme.accent, 0.14))
+        draw.rounded_rectangle([28, 28, THUMB_W - 28, THUMB_H - 28], radius=26, outline=theme.accent, width=5)
+
+        # Top corner pills
+        draw.rounded_rectangle([60, 56, 760, 126], radius=22, fill=theme.card_bg, outline=theme.accent, width=3)
+        draw.text((410, 91), script.thumb_top, font=_fit_font(draw, script.thumb_top, 640, 32), fill=theme.text_primary, anchor="mm")
+        draw.rounded_rectangle([786, 56, THUMB_W - 60, 126], radius=22, fill=theme.accent)
+        draw.text((1003, 91), "MAX DISCOUNT", font=_load_font(38, bold=True), fill=theme.accent_text, anchor="mm")
+
+        draw.text(
+            (THUMB_W // 2, 182),
+            "MATHONGO QUIZRR BEST TEST SERIES CODE",
+            font=_fit_font(draw, "MATHONGO QUIZRR BEST TEST SERIES CODE", THUMB_W - 120, 42),
+            fill=theme.accent,
+            anchor="mm",
+        )
+
+        # Layered shadow + giant code card
+        draw.rounded_rectangle([104, 244, THUMB_W - 76, 514], radius=34, fill=_blend(theme.bg_top, (0, 0, 0), 0.5))
+        draw.rounded_rectangle([84, 226, THUMB_W - 96, 496], radius=34, fill=theme.accent, outline=theme.text_primary, width=5)
+        draw.text(
+            (THUMB_W // 2 - 6, 362),
+            coupon_code,
+            font=_fit_font(draw, coupon_code, 980, 168),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+
+        # Bottom info strip
+        draw.rounded_rectangle([84, 538, THUMB_W - 96, 650], radius=22, fill=theme.panel_bg, outline=theme.accent, width=3)
+        bottom_txt = f"MAX DISCOUNT  |  {website}  |  {script.thumb_main}"
+        draw.text(
+            (THUMB_W // 2 - 6, 594),
+            bottom_txt,
+            font=_fit_font(draw, bottom_txt, 1020, 42),
+            fill=theme.text_primary,
+            anchor="mm",
+        )
+
+    elif style == "ribbon_top":
+        # Full-bleed accent top banner
+        draw.rectangle([0, 0, THUMB_W, 152], fill=theme.accent)
+        draw.text(
+            (THUMB_W // 2, 58),
+            "MAX DISCOUNT  •  MATHONGO QUIZRR TEST SERIES",
+            font=_fit_font(draw, "MAX DISCOUNT  •  MATHONGO QUIZRR TEST SERIES", THUMB_W - 80, 42),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+        draw.text(
+            (THUMB_W // 2, 114),
+            script.thumb_top,
+            font=_fit_font(draw, script.thumb_top, THUMB_W - 120, 30),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+
+        # Dark stage + inner highlighted code card
+        draw.rounded_rectangle([68, 184, THUMB_W - 68, 560], radius=32, fill=theme.panel_bg, outline=theme.accent, width=4)
+        draw.text(
+            (THUMB_W // 2, 228),
+            "APPLY COUPON CODE AT CHECKOUT",
+            font=_load_font(28, bold=True),
+            fill=theme.text_secondary,
+            anchor="mm",
+        )
+        draw.rounded_rectangle([136, 264, THUMB_W - 136, 488], radius=28, fill=theme.accent, outline=theme.text_primary, width=5)
+        draw.text(
+            (THUMB_W // 2, 376),
+            coupon_code,
+            font=_fit_font(draw, coupon_code, 920, 160),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+        draw.text(
+            (THUMB_W // 2, 524),
+            f"{script.thumb_main}  •  VERIFIED 2027 OFFER",
+            font=_load_font(28, bold=True),
+            fill=theme.accent,
+            anchor="mm",
+        )
+
+        # Bottom website pill
+        draw.rounded_rectangle([210, 586, THUMB_W - 210, 678], radius=24, fill=theme.card_bg, outline=theme.accent, width=3)
+        site_txt = f"MAX DISCOUNT LINK: {website}"
+        draw.text(
+            (THUMB_W // 2, 632),
+            site_txt,
+            font=_fit_font(draw, site_txt, 800, 40),
+            fill=theme.text_primary,
+            anchor="mm",
+        )
+
+    else:
+        # "hero_center": Centered mega coupon card + MAX DISCOUNT bar
+        draw.ellipse([THUMB_W - 420, -140, THUMB_W + 140, 420], fill=_blend(theme.bg_top, theme.accent, 0.22))
+        draw.ellipse([-160, THUMB_H - 360, 320, THUMB_H + 120], fill=_blend(theme.bg_bottom, theme.accent, 0.14))
+        draw.rounded_rectangle([32, 32, THUMB_W - 32, THUMB_H - 32], radius=28, outline=theme.accent, width=6)
+
+        font_top = _load_font(34, bold=True)
+        bb = draw.textbbox((0, 0), script.thumb_top, font=font_top)
+        bw, bh = (bb[2] - bb[0]) + 64, (bb[3] - bb[1]) + 24
+        draw.rounded_rectangle(
+            [(THUMB_W - bw) // 2, 68, (THUMB_W + bw) // 2, 68 + bh],
+            radius=bh // 2,
+            fill=theme.card_bg,
+            outline=theme.accent,
+            width=3,
+        )
+        draw.text((THUMB_W // 2, 68 + bh // 2), script.thumb_top, font=font_top, fill=theme.accent, anchor="mm")
+
+        draw.rounded_rectangle(
+            [100, 155, THUMB_W - 100, 405],
+            radius=32,
+            fill=theme.accent,
+            outline=theme.text_primary,
+            width=5,
+        )
+        draw.text(
+            (THUMB_W // 2, 200),
+            "USE MATHONGO COUPON CODE",
+            font=_load_font(28, bold=True),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+        draw.text(
+            (THUMB_W // 2, 310),
+            coupon_code,
+            font=_fit_font(draw, coupon_code, 980, 160),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+
+        draw.rounded_rectangle(
+            [100, 432, THUMB_W - 100, 552],
+            radius=24,
+            fill=theme.card_bg,
+            outline=theme.accent,
+            width=4,
+        )
+        font_max = _load_font(62, bold=True)
+        font_site = _load_font(52, bold=True)
+        left_txt = "MAX DISCOUNT"
+        sep_txt = f"  •  {website}"
+        w_left = draw.textbbox((0, 0), left_txt, font=font_max)[2]
+        w_sep = draw.textbbox((0, 0), sep_txt, font=font_site)[2]
+        start_x = (THUMB_W - (w_left + w_sep)) // 2
+        draw.text((start_x, 492), left_txt, font=font_max, fill=theme.accent, anchor="lm")
+        draw.text((start_x + w_left, 494), sep_txt, font=font_site, fill=theme.text_primary, anchor="lm")
+
+        draw.text(
+            (THUMB_W // 2, 616),
+            f"MathonGo Quizrr Best Test Series  •  {script.thumb_main}",
+            font=_load_font(34, bold=True),
+            fill=theme.text_secondary,
+            anchor="mm",
+        )
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, format="PNG")
@@ -380,12 +540,13 @@ def build_long_video(
     coupon_code: str | None = None,
     website: str | None = None,
     voice: str | None = None,
-    rate: str = "+4%",
+    rate: str | None = None,
     dry_run_silent: bool = False,
 ) -> Tuple[Path, Path, List[str]]:
     code = coupon_code or get_coupon_code()
     site = website or get_website()
     tts_voice = voice or os.getenv("TTS_VOICE", "en-IN-NeerjaNeural")
+    tts_rate = rate or os.getenv("TTS_RATE", "+4%")
 
     output_mp4 = Path(output_mp4)
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -417,7 +578,7 @@ def build_long_video(
             if dry_run_silent:
                 _generate_silent_audio(22.0, audio_mp3)
             else:
-                asyncio.run(_synthesize_edge_tts(slide.voiceover, tts_voice, rate, audio_mp3))
+                asyncio.run(_synthesize_edge_tts(slide.voiceover, tts_voice, tts_rate, audio_mp3))
 
             duration = _probe_duration(audio_mp3) + 0.6
             chapters.append(f"{_fmt_timestamp(elapsed)} {slide.chapter}")

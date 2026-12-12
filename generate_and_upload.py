@@ -37,12 +37,12 @@ def format_description(
         f"• MathonGo BITSAT Test Series\n"
         f"• MathonGo NEET Test Series\n\n"
         f"How to apply MathonGo discount code {coupon} today:\n"
-        f"1. Visit {website_url} for free PDF-to-CBT JEE mock utilities and the direct Quizrr link.\n"
+        f"1. Visit {website_url} for free JEE mock utilities and the direct Quizrr link.\n"
         f"2. Select your target 2027 batch on MathonGo Quizrr.\n"
         f"3. Enter MathonGo code {coupon} in the coupon/referral box at checkout for an instant price drop.\n\n"
         f"Whether you are preparing for JEE Main, JEE Advanced, BITSAT, or NEET, bookmark {website_url} "
-        f"to track your mock accuracy, convert PDFs into timed CBT practice tests, reduce negative marking, "
-        f"and apply this working promo code 2027 anytime."
+        f"to track your mock accuracy, practice timed CBT mock tests, analyze weak chapters, reduce negative marking, "
+        f"and apply this working promo code 2027 whenever you enroll."
     )
     return (
         f"{hook}\n\n"
@@ -57,8 +57,11 @@ def main() -> None:
         description="Generate and upload a daily 16:9 long-format MathonGo Quizrr YouTube video."
     )
     parser.add_argument("--day-index", type=int, default=None, help="Override script rotation index.")
+    parser.add_argument("--channel-offset", type=int, default=None, help="Per-channel rotation offset.")
     parser.add_argument("--coupon", type=str, default=None, help="Override coupon code (default: MG27P89).")
     parser.add_argument("--website", type=str, default=None, help="Override website (default: pdftocbt.in).")
+    parser.add_argument("--voice", type=str, default=None, help="Override edge-tts voice (default: TTS_VOICE env).")
+    parser.add_argument("--rate", type=str, default=None, help="Override edge-tts speaking rate (default: TTS_RATE env).")
     parser.add_argument("--output", type=Path, default=Path("out/daily_long_video.mp4"), help="Output MP4 path.")
     parser.add_argument("--thumbnail", type=Path, default=Path("out/thumbnail.png"), help="Output 1280x720 thumbnail path.")
     parser.add_argument("--skip-upload", action="store_true", help="Generate video and thumbnail locally without uploading.")
@@ -74,9 +77,13 @@ def main() -> None:
         day_index=args.day_index,
         coupon=coupon,
         website=website,
+        channel_offset=args.channel_offset,
     )
 
-    print(f"Selected topic: {script.slug} | Theme: {theme.name} | Coupon: {coupon} | Site: {website}")
+    print(
+        f"Selected topic: {script.slug} | Theme: {theme.name} | Creative: {script.creative_style} | "
+        f"Coupon: {coupon} | Site: {website}"
+    )
     print(f"Title: {script.title}")
 
     mp4_path, thumb_path, chapters = build_long_video(
@@ -86,6 +93,8 @@ def main() -> None:
         thumbnail_png=args.thumbnail,
         coupon_code=coupon,
         website=website,
+        voice=args.voice,
+        rate=args.rate,
         dry_run_silent=args.dry_run_silent,
     )
 
