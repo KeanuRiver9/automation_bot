@@ -45,4 +45,4 @@ Check `out/daily_long_video.mp4` and `out/thumbnail.png` before turning on live 
    * `YOUTUBE_REFRESH_TOKEN_CH3` (Channel 3: `MG27VQL` + `jeemocklab.in`)
 3. Open the **Actions** tab → **Daily MathonGo Long-Format YouTube Video** → **Run workflow** (choose `unlisted` or `private` for your first test).
 
-After that, it runs automatically **twice a day** at **10:00 AM IST** (`30 4 * * *` UTC) and **6:00 PM IST** (`30 12 * * *` UTC) across all 3 channels with distinct topics, voices, color themes, and thumbnail creatives.
+After that, it runs automatically **twice a day** at **9:47 AM IST** (`17 4 * * *` UTC) and **5:47 PM IST** (`17 12 * * *` UTC) across all 3 channels with distinct topics, voices, color themes, and thumbnail creatives.

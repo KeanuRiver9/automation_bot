@@ -2,9 +2,9 @@ name: Daily MathonGo Long-Format YouTube Video
 
 on:
   schedule:
-    # Runs twice daily at 04:30 UTC (10:00 AM IST) and 12:30 UTC (6:00 PM IST)
-    - cron: "30 4 * * *"
-    - cron: "30 12 * * *"
+    # Off-peak minutes avoid GitHub's :00/:30 cron queue drops (04:17 UTC = 9:47 AM IST, 12:17 UTC = 5:47 PM IST)
+    - cron: "17 4 * * *"
+    - cron: "17 12 * * *"
   workflow_dispatch:
     inputs:
       privacy_status:
