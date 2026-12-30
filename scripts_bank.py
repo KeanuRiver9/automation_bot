@@ -167,7 +167,20 @@ def get_coupon_code() -> str:
 
 
 def get_website() -> str:
-    return os.getenv("PROMO_WEBSITE", "pdftocbt.in").strip()
+    return os.getenv("PROMO_WEBSITE", "https://www.pdftocbt.in/mathongo.html").strip()
+
+
+def _clean_site(website: str) -> str:
+    cleaned = website.strip()
+    for prefix in ("https://", "http://"):
+        if cleaned.lower().startswith(prefix):
+            cleaned = cleaned[len(prefix) :]
+            break
+    return cleaned.rstrip("/")
+
+
+def _site_host(website: str) -> str:
+    return _clean_site(website).split("/")[0]
 
 
 def get_website_url() -> str:
@@ -178,37 +191,41 @@ def get_website_url() -> str:
 
 
 def _coupon_steps_slide(code: str, site: str) -> Slide:
+    display_site = _clean_site(site)
+    host = _site_host(site)
     return Slide(
         chapter=f"How to Apply MathonGo Code {code}",
         badge="STEP-BY-STEP DISCOUNT GUIDE",
         headline=f"Save Instantly With Code {code}",
         bullets=[
-            f"Visit {site} to access JEE mock tools and the direct Quizrr test series link.",
+            f"Open the description link ({display_site}) for mock tools & the direct Quizrr link.",
             "Choose your JEE Mains, Advanced, BITSAT, or NEET Quizrr batch on MathonGo.",
             f"Enter coupon code {code} in the referral/coupon box at checkout to unlock the discount.",
         ],
         voiceover=(
-            f"Here is how to claim your discount in under a minute. First, head over to {site} "
-            f"for free JEE mock utilities and the direct MathonGo Quizrr link. Pick the test series "
-            f"batch that matches your target attempt, and enter coupon code {code} at checkout to get "
-            "an instant price drop."
+            f"Here is how to claim your discount in under a minute. First, open the link on {host} "
+            "from the description below for free JEE mock utilities and the direct MathonGo Quizrr link. "
+            f"Pick the test series batch that matches your target attempt, and enter coupon code {code} "
+            "at checkout to get an instant price drop."
         ),
         layout="content",
     )
 
 
 def _cta_slide(code: str, site: str) -> Slide:
+    display_site = _clean_site(site)
+    host = _site_host(site)
     return Slide(
-        chapter=f"Quizrr Discount Checklist & {site}",
+        chapter=f"Quizrr Discount Checklist & {host}",
         badge="START PRACTICING SMARTER",
         headline=f"Use Code: {code}",
         bullets=[
-            f"Website: {site}",
-            f"MathonGo Quizrr Coupon Code: {code}",
+            f"Direct Offer Link in Description: {display_site}",
+            f"Verified MathonGo Quizrr Coupon Code: {code}",
             "Bookmark the description link and start your next timed mock this week.",
         ],
         voiceover=(
-            f"To wrap up, check out {site} using the link in the description, and whenever you enroll "
+            f"To wrap up, check out {host} using the link in the description, and whenever you enroll "
             f"in the MathonGo Quizrr Test Series, apply coupon code {code} for the maximum available "
             "discount. Subscribe for daily exam strategies, and all the best for your preparation!"
         ),
@@ -218,33 +235,37 @@ def _cta_slide(code: str, site: str) -> Slide:
 
 def build_long_scripts(coupon: str | None = None, website: str | None = None) -> List[LongVideoScript]:
     code = coupon or get_coupon_code()
-    site = website or get_website()
+    raw_site = website or get_website()
+    site = _clean_site(raw_site)
+    site_host = _site_host(raw_site)
 
     base_tags = trim_tags_to_limit(
         [
             "MathonGo coupon code",
+            "MathonGo coupon code 2026",
             "MathonGo coupon code 2027",
-            "MathonGo test series discount code",
-            "MathonGo Quizrr Pass coupon code",
+            "MathonGo Quizrr coupon code",
+            "MathonGo test series coupon code",
+            "MathonGo discount code",
+            "MathonGo promo code",
             "MathonGo referral code",
-            "MathonGo promo code 2027",
-            "mathnogo coupons",
-            "mathango coupon",
-            "mathnogo discount",
-            "mathon go test series coupon",
-            "JEE Main test series coupon",
-            "MathonGo BITSAT NEET coupon",
-            site,
-            code,
             f"MathonGo coupon code {code}",
+            code,
+            "Quizrr coupon code",
+            "Quizrr Pass coupon code",
+            "MathonGo JEE Main coupon code",
+            "MathonGo BITSAT coupon code",
+            "MathonGo NEET coupon code",
+            "mathongo discount",
+            site_host,
         ]
     )
 
     topics = [
         (
             "complete_quizrr_review",
-            "MathonGo Quizrr Best Test Series Coupon",
-            f"MathonGo Quizrr Best Test Series Coupon | {code} | {site}",
+            "MathonGo Coupon Code",
+            f"MathonGo Coupon Code {code} | MathonGo Quizrr Test Series Discount Code 2026-2027",
             "BEST TEST SERIES DISCOUNT",
             "QUIZRR 2027 GUIDE",
             f"Complete breakdown of why MathonGo Quizrr is rated the best JEE test series, how to pair it with {site}, and how to apply coupon code {code} for maximum discount.",
@@ -303,8 +324,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "90_to_99_percentile_blueprint",
-            "MathonGo Coupon Code 2027",
-            f"MathonGo Coupon Code 2027 | Use Code {code} | {site}",
+            "MathonGo Quizrr Coupon Code",
+            f"MathonGo Quizrr Coupon Code {code} | Maximum Discount on JEE Test Series 2027",
             "90 → 99 %ILE BLUEPRINT",
             "SAVE ON QUIZRR",
             f"A practical mock test analysis blueprint to push your JEE Mains score past 99 percentile using MathonGo Quizrr (code {code}) and {site}.",
@@ -362,7 +383,7 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         (
             "3_hour_time_management",
             "MathonGo Quizrr Pass Coupon Code",
-            f"MathonGo Quizrr Pass Coupon Code | Apply {code} | {site}",
+            f"MathonGo Quizrr Pass Coupon Code {code} | MathonGo Test Series Promo Code 2027",
             "3-HOUR JEE TIME SPLIT",
             "45-60-75 MIN",
             f"Master the proven 45-60-75 minute JEE Mains time split, practice it on MathonGo Quizrr with code {code}, and benchmark scores on {site}.",
@@ -419,8 +440,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "cut_negative_marking",
-            "MathonGo JEE Main Test Series Coupon",
-            f"MathonGo JEE Main Test Series Coupon | Code {code} | {site}",
+            "MathonGo Test Series Coupon Code",
+            f"MathonGo Test Series Coupon Code {code} | Verified MathonGo Discount Offer 2027",
             "FIX NEGATIVE MARKING",
             "88%+ ACCURACY",
             f"Stop losing 30+ marks to careless guesses in JEE Mains. Improve accuracy with MathonGo Quizrr analytics (code {code}) and {site}.",
@@ -477,8 +498,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "chapter_vs_full_mocks",
-            "MathonGo Test Series Discount Code",
-            f"MathonGo Test Series Discount Code | {code} | {site}",
+            "MathonGo Discount Code",
+            f"MathonGo Discount Code {code} | Best MathonGo Quizrr Offer & Referral Code",
             "CHAPTER vs FULL MOCKS",
             "MOCK ROADMAP",
             f"Not sure whether to take chapter tests or full-syllabus mocks right now? Follow this phased JEE roadmap with {site} and MathonGo code {code}.",
@@ -535,8 +556,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "droppers_recovery_plan",
-            "MathonGo Referral Code 2027",
-            f"MathonGo Referral Code 2027 | Dropper Guide {code} | {site}",
+            "MathonGo Referral Code",
+            f"MathonGo Referral Code {code} | MathonGo JEE Dropper & Class 12 Coupon Code",
             "DROPPER 99%ILE PLAN",
             "DROPPER ROADMAP",
             f"A focused JEE dropper mock-test strategy to fix past attempt mistakes using MathonGo Quizrr (code {code}) and {site}.",
@@ -593,7 +614,7 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         (
             "jee_advanced_quizrr_bridge",
             "MathonGo JEE Advanced Coupon Code",
-            f"MathonGo JEE Advanced Coupon Code | {code} | {site}",
+            f"MathonGo JEE Advanced Coupon Code {code} | Quizrr Test Series Maximum Discount",
             "JEE ADVANCED TEST SERIES",
             "ADVANCED PREP",
             f"How to transition from JEE Mains to JEE Advanced multi-concept testing on MathonGo Quizrr using coupon code {code} and {site}.",
@@ -650,8 +671,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "bitsat_speed_accuracy_guide",
-            "MathonGo BITSAT Test Series Coupon",
-            f"MathonGo BITSAT Test Series Coupon | {code} | {site}",
+            "MathonGo BITSAT Coupon Code",
+            f"MathonGo BITSAT Test Series Coupon Code {code} | Quizrr BITSAT Discount Offer",
             "BITSAT 300+ STRATEGY",
             "BITSAT 300+ PLAN",
             f"Crack BITSAT 300+ score with 130-question speed drills, bonus-question strategy, MathonGo Quizrr (code {code}), and {site}.",
@@ -708,8 +729,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "neet_ncert_mock_strategy",
-            "MathonGo NEET Test Series Coupon",
-            f"MathonGo NEET Test Series Coupon | Use {code} | {site}",
+            "MathonGo NEET Coupon Code",
+            f"MathonGo NEET Test Series Coupon Code {code} | Quizrr NEET Discount Code 2027",
             "NEET 650+ MOCK GUIDE",
             "NEET 650+ GUIDE",
             f"Boost your NEET UG score past 650 using NCERT-focused test analysis, MathonGo Quizrr coupon code {code}, and {site}.",
@@ -765,8 +786,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "pyq_vs_predicted_mocks",
-            "MathonGo Promo Code 2027",
-            f"MathonGo Promo Code 2027 | Quizrr Offer {code} | {site}",
+            "MathonGo Promo Code",
+            f"MathonGo Promo Code {code} | Verified Working MathonGo Quizrr Coupon Code 2027",
             "PYQs vs QUIZRR MOCKS",
             "PYQs + MOCKS",
             f"Should you solve previous year papers as mocks or take predicted Quizrr papers? Balance both using {site} and promo code {code}.",
@@ -822,8 +843,8 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
         ),
         (
             "last_60_days_revision_sprint",
-            "Best MathonGo Discount Coupon Code",
-            f"Best MathonGo Discount Coupon Code | {code} | {site}",
+            "Best MathonGo Coupon Code",
+            f"Best MathonGo Coupon Code {code} | MathonGo Test Series Latest Discount Code",
             "60-DAY REVISION SPRINT",
             "60-DAY SPRINT",
             f"Final 60-day JEE revision & mock test sprint plan using MathonGo Quizrr (discount code {code}) and {site}.",
@@ -908,7 +929,7 @@ def pick_daily_script_and_theme(
         # Split UTC day into morning (<10:00 UTC) and evening (>=10:00 UTC) slots for 2 uploads/day.
         slot = 0 if now.hour < 10 else 1
         base_slot = (now.timetuple().tm_yday * 2) + slot
-        effective_index = (base_slot * 3) + offset
+        effective_index = (base_slot * 4) + offset
     else:
         effective_index = day_index + offset
 

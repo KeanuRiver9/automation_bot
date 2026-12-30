@@ -62,6 +62,20 @@ def _blend(base: tuple[int, int, int], overlay: tuple[int, int, int], alpha: flo
     return tuple(int(base[i] * (1 - alpha) + overlay[i] * alpha) for i in range(3))
 
 
+def _clean_display_site(website: str) -> str:
+    """Strip scheme and trailing slash for clean visual rendering on slides/thumbnails."""
+    cleaned = website.strip()
+    for prefix in ("https://", "http://"):
+        if cleaned.lower().startswith(prefix):
+            cleaned = cleaned[len(prefix) :]
+            break
+    return cleaned.rstrip("/")
+
+
+def _site_host(website: str) -> str:
+    return _clean_display_site(website).split("/")[0]
+
+
 def render_slide_frame(
     slide: Slide,
     theme: Theme,
@@ -71,6 +85,8 @@ def render_slide_frame(
     website: str,
     out_png: Path,
 ) -> Path:
+    display_site = _clean_display_site(website)
+    site_host = _site_host(website)
     img = _vertical_gradient(WIDTH, HEIGHT, theme.bg_top, theme.bg_bottom)
     draw = ImageDraw.Draw(img)
 
@@ -82,7 +98,7 @@ def render_slide_frame(
     # Top header bar
     draw.rectangle([0, 0, WIDTH, 92], fill=_blend(theme.bg_top, (0, 0, 0), 0.25))
     font_nav = _load_font(26, bold=True)
-    draw.text((64, 46), f"MATHONGO QUIZRR  •  {website.upper()}", font=font_nav, fill=theme.text_secondary, anchor="lm")
+    draw.text((64, 46), f"MATHONGO QUIZRR  •  {site_host.upper()}", font=font_nav, fill=theme.text_secondary, anchor="lm")
     draw.text((WIDTH - 64, 46), f"SECTION {slide_index + 1} / {total_slides}", font=font_nav, fill=theme.accent, anchor="rm")
 
     # Top progress bar right under header
@@ -91,38 +107,71 @@ def render_slide_frame(
     draw.rectangle([0, 92, progress_w, 100], fill=theme.accent)
 
     if slide.layout == "cta":
-        # Centered high-impact CTA layout
+        # Centered high-impact CTA layout with giant coupon code
         font_badge = _load_font(28, bold=True)
         badge_txt = slide.badge.upper()
         bb = draw.textbbox((0, 0), badge_txt, font=font_badge)
         bw, bh = (bb[2] - bb[0]) + 60, (bb[3] - bb[1]) + 28
         bx0 = (WIDTH - bw) // 2
-        draw.rounded_rectangle([bx0, 175, bx0 + bw, 175 + bh], radius=bh // 2, fill=theme.accent)
-        draw.text((WIDTH // 2, 175 + bh // 2), badge_txt, font=font_badge, fill=theme.accent_text, anchor="mm")
+        draw.rounded_rectangle([bx0, 145, bx0 + bw, 145 + bh], radius=bh // 2, fill=theme.accent)
+        draw.text((WIDTH // 2, 145 + bh // 2), badge_txt, font=font_badge, fill=theme.accent_text, anchor="mm")
 
         # Main CTA card
         draw.rounded_rectangle(
-            [180, 275, WIDTH - 180, 885],
+            [160, 235, WIDTH - 160, 915],
             radius=36,
             fill=theme.panel_bg,
             outline=theme.accent,
             width=4,
         )
-        font_big = _load_font(84, bold=True)
-        draw.text((WIDTH // 2, 395), slide.headline, font=font_big, fill=theme.accent, anchor="mm")
+        draw.text(
+            (WIDTH // 2, 300),
+            "APPLY VERIFIED MATHONGO COUPON CODE",
+            font=_load_font(32, bold=True),
+            fill=theme.text_secondary,
+            anchor="mm",
+        )
 
-        # Highlight pills for website & code
-        draw.rounded_rectangle([320, 485, WIDTH - 320, 600], radius=24, fill=theme.accent)
-        font_site = _load_font(48, bold=True)
-        draw.text((WIDTH // 2, 542), f"Visit: {website}   |   Code: {coupon_code}", font=font_site, fill=theme.accent_text, anchor="mm")
+        # Giant coupon code card (visible from far away)
+        draw.rounded_rectangle(
+            [260, 350, WIDTH - 260, 585],
+            radius=30,
+            fill=theme.accent,
+            outline=theme.text_primary,
+            width=5,
+        )
+        draw.text(
+            (WIDTH // 2, 468),
+            coupon_code,
+            font=_fit_font(draw, coupon_code, 1280, 168, min_size=64),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
 
-        font_sub = _load_font(34, bold=False)
-        y_b = 675
-        for item in slide.bullets:
-            for line in textwrap.wrap(item, width=60):
-                draw.text((WIDTH // 2, y_b), line, font=font_sub, fill=theme.text_primary, anchor="mm")
-                y_b += 52
-            y_b += 10
+        # Clean link strip (fitted so long paths never overflow)
+        draw.rounded_rectangle(
+            [260, 615, WIDTH - 260, 710],
+            radius=22,
+            fill=theme.card_bg,
+            outline=theme.accent,
+            width=3,
+        )
+        cta_link_txt = f"Link in Description: {display_site}"
+        draw.text(
+            (WIDTH // 2, 662),
+            cta_link_txt,
+            font=_fit_font(draw, cta_link_txt, 1340, 38, min_size=20),
+            fill=theme.text_primary,
+            anchor="mm",
+        )
+
+        font_sub = _load_font(32, bold=False)
+        y_b = 762
+        for item in slide.bullets[:2]:
+            for line in textwrap.wrap(item, width=68):
+                draw.text((WIDTH // 2, y_b), line, font=font_sub, fill=theme.text_secondary, anchor="mm")
+                y_b += 46
+            y_b += 6
     else:
         # 2-column widescreen presentation layout: Left main content + Right persistent promo sidebar
         left_x0, left_x1 = 70, 1280
@@ -188,44 +237,61 @@ def render_slide_frame(
 
         font_side_kicker = _load_font(24, bold=True)
         font_side_title = _load_font(38, bold=True)
-        font_code_big = _load_font(62, bold=True)
         font_side_body = _load_font(26, bold=False)
 
-        draw.text((side_cx, 235), "OFFICIAL DISCOUNT CODE", font=font_side_kicker, fill=theme.accent, anchor="mm")
-        draw.text((side_cx, 295), "MathonGo Quizrr", font=font_side_title, fill=theme.text_primary, anchor="mm")
-        draw.text((side_cx, 342), "JEE Test Series", font=font_side_title, fill=theme.text_secondary, anchor="mm")
+        draw.text((side_cx, 215), "OFFICIAL DISCOUNT CODE", font=font_side_kicker, fill=theme.accent, anchor="mm")
+        draw.text((side_cx, 272), "MathonGo Quizrr", font=font_side_title, fill=theme.text_primary, anchor="mm")
+        draw.text((side_cx, 318), "Test Series 2026-27", font=_load_font(30, bold=True), fill=theme.text_secondary, anchor="mm")
 
-        # Coupon code highlight box
-        draw.rounded_rectangle([side_x0 + 38, 415, side_x1 - 38, 555], radius=22, fill=theme.accent)
-        draw.text((side_cx, 452), "USE COUPON CODE", font=_load_font(22, bold=True), fill=theme.accent_text, anchor="mm")
-        draw.text((side_cx, 505), coupon_code, font=font_code_big, fill=theme.accent_text, anchor="mm")
-
-        # Website highlight box
+        # Huge high-contrast coupon code highlight box (readable from far away)
         draw.rounded_rectangle(
-            [side_x0 + 38, 600, side_x1 - 38, 735],
+            [side_x0 + 24, 365, side_x1 - 24, 625],
+            radius=26,
+            fill=theme.accent,
+            outline=theme.text_primary,
+            width=4,
+        )
+        draw.text((side_cx, 412), "USE COUPON CODE", font=_load_font(26, bold=True), fill=theme.accent_text, anchor="mm")
+        draw.text(
+            (side_cx, 520),
+            coupon_code,
+            font=_fit_font(draw, coupon_code, 430, 114, min_size=48),
+            fill=theme.accent_text,
+            anchor="mm",
+        )
+
+        # Website highlight box (auto-fitted so long URLs never overflow)
+        draw.rounded_rectangle(
+            [side_x0 + 24, 655, side_x1 - 24, 785],
             radius=22,
             fill=theme.card_bg,
             outline=_blend(theme.accent, (255, 255, 255), 0.25),
             width=2,
         )
-        draw.text((side_cx, 638), "FREE JEE MOCK TOOLS", font=_load_font(21, bold=True), fill=theme.text_secondary, anchor="mm")
-        draw.text((side_cx, 688), website, font=_load_font(40, bold=True), fill=theme.accent, anchor="mm")
+        draw.text((side_cx, 692), "LINK IN DESCRIPTION", font=_load_font(21, bold=True), fill=theme.text_secondary, anchor="mm")
+        draw.text(
+            (side_cx, 742),
+            display_site,
+            font=_fit_font(draw, display_site, 424, 34, min_size=18),
+            fill=theme.accent,
+            anchor="mm",
+        )
 
         # Sidebar footer note
         note_lines = textwrap.wrap(
-            "Apply at Quizrr checkout for instant savings. Direct link in the description below.",
+            "Apply at Quizrr checkout for maximum discount. Direct link in description.",
             width=28,
         )
-        ny = 795
+        ny = 824
         for line in note_lines:
             draw.text((side_cx, ny), line, font=font_side_body, fill=theme.text_secondary, anchor="mm")
-            ny += 38
+            ny += 36
 
     # Subtle bottom footer bar
     font_foot = _load_font(22, bold=False)
     draw.text(
         (WIDTH // 2, HEIGHT - 34),
-        f"MathonGo Quizrr Coupon: {coupon_code}  •  Free JEE Mock Utilities: {website}  •  Link in Description",
+        f"MathonGo Quizrr Coupon: {coupon_code}  •  Offer Link: {display_site}  •  Check Description",
         font=font_foot,
         fill=theme.text_secondary,
         anchor="mm",
@@ -260,6 +326,7 @@ def render_thumbnail(
     website: str,
     out_png: Path,
 ) -> Path:
+    display_site = _clean_display_site(website)
     img = _vertical_gradient(THUMB_W, THUMB_H, theme.bg_top, theme.bg_bottom)
     draw = ImageDraw.Draw(img)
     style = getattr(script, "creative_style", "hero_center")
@@ -269,7 +336,7 @@ def render_thumbnail(
         # Full-width top bar
         draw.rectangle([0, 0, THUMB_W, 118], fill=_blend(theme.bg_top, (0, 0, 0), 0.3))
         draw.rectangle([0, 114, THUMB_W, 122], fill=theme.accent)
-        top_txt = f"MATHONGO QUIZRR BEST TEST SERIES  •  {script.thumb_top}"
+        top_txt = f"MATHONGO QUIZRR COUPON CODE  •  {script.thumb_top}"
         draw.text(
             (THUMB_W // 2, 58),
             top_txt,
@@ -285,7 +352,7 @@ def render_thumbnail(
         draw.text((318, 322), "MAX", font=_load_font(104, bold=True), fill=theme.accent, anchor="mm")
         draw.text((318, 424), "DISCOUNT", font=_load_font(76, bold=True), fill=theme.text_primary, anchor="mm")
         draw.rounded_rectangle([84, 508, 552, 594], radius=20, fill=theme.card_bg, outline=theme.accent, width=3)
-        draw.text((318, 551), website, font=_fit_font(draw, website, 420, 44), fill=theme.accent, anchor="mm")
+        draw.text((318, 551), display_site, font=_fit_font(draw, display_site, 430, 36, min_size=16), fill=theme.accent, anchor="mm")
 
         # Right column: Huge highlighted coupon code card
         draw.rounded_rectangle([616, 152, THUMB_W - 48, 630], radius=32, fill=theme.accent, outline=theme.text_primary, width=5)
@@ -294,7 +361,7 @@ def render_thumbnail(
         draw.text(
             (rcx, 382),
             coupon_code,
-            font=_fit_font(draw, coupon_code, 540, 134),
+            font=_fit_font(draw, coupon_code, 550, 152),
             fill=theme.accent_text,
             anchor="mm",
         )
@@ -307,10 +374,11 @@ def render_thumbnail(
             anchor="mm",
         )
 
+        bottom_line = f"Apply Code {coupon_code} at Quizrr Checkout  •  Link in Description"
         draw.text(
             (THUMB_W // 2, 674),
-            f"Apply Code {coupon_code} at Quizrr Checkout  •  {website}",
-            font=_load_font(28, bold=True),
+            bottom_line,
+            font=_fit_font(draw, bottom_line, THUMB_W - 100, 28, min_size=18),
             fill=theme.text_secondary,
             anchor="mm",
         )
@@ -327,8 +395,8 @@ def render_thumbnail(
 
         draw.text(
             (THUMB_W // 2, 182),
-            "MATHONGO QUIZRR BEST TEST SERIES CODE",
-            font=_fit_font(draw, "MATHONGO QUIZRR BEST TEST SERIES CODE", THUMB_W - 120, 42),
+            "MATHONGO QUIZRR COUPON CODE",
+            font=_fit_font(draw, "MATHONGO QUIZRR COUPON CODE", THUMB_W - 120, 44),
             fill=theme.accent,
             anchor="mm",
         )
@@ -339,18 +407,18 @@ def render_thumbnail(
         draw.text(
             (THUMB_W // 2 - 6, 362),
             coupon_code,
-            font=_fit_font(draw, coupon_code, 980, 168),
+            font=_fit_font(draw, coupon_code, 980, 184),
             fill=theme.accent_text,
             anchor="mm",
         )
 
         # Bottom info strip
         draw.rounded_rectangle([84, 538, THUMB_W - 96, 650], radius=22, fill=theme.panel_bg, outline=theme.accent, width=3)
-        bottom_txt = f"MAX DISCOUNT  |  {website}  |  {script.thumb_main}"
+        bottom_txt = f"MAX DISCOUNT  |  {display_site}  |  {script.thumb_main}"
         draw.text(
             (THUMB_W // 2 - 6, 594),
             bottom_txt,
-            font=_fit_font(draw, bottom_txt, 1020, 42),
+            font=_fit_font(draw, bottom_txt, 1020, 38, min_size=18),
             fill=theme.text_primary,
             anchor="mm",
         )
@@ -360,8 +428,8 @@ def render_thumbnail(
         draw.rectangle([0, 0, THUMB_W, 152], fill=theme.accent)
         draw.text(
             (THUMB_W // 2, 58),
-            "MAX DISCOUNT  •  MATHONGO QUIZRR TEST SERIES",
-            font=_fit_font(draw, "MAX DISCOUNT  •  MATHONGO QUIZRR TEST SERIES", THUMB_W - 80, 42),
+            "MAX DISCOUNT  •  MATHONGO COUPON CODE",
+            font=_fit_font(draw, "MAX DISCOUNT  •  MATHONGO COUPON CODE", THUMB_W - 80, 42),
             fill=theme.accent_text,
             anchor="mm",
         )
@@ -386,7 +454,7 @@ def render_thumbnail(
         draw.text(
             (THUMB_W // 2, 376),
             coupon_code,
-            font=_fit_font(draw, coupon_code, 920, 160),
+            font=_fit_font(draw, coupon_code, 940, 176),
             fill=theme.accent_text,
             anchor="mm",
         )
@@ -399,12 +467,12 @@ def render_thumbnail(
         )
 
         # Bottom website pill
-        draw.rounded_rectangle([210, 586, THUMB_W - 210, 678], radius=24, fill=theme.card_bg, outline=theme.accent, width=3)
-        site_txt = f"MAX DISCOUNT LINK: {website}"
+        draw.rounded_rectangle([140, 586, THUMB_W - 140, 678], radius=24, fill=theme.card_bg, outline=theme.accent, width=3)
+        site_txt = f"LINK IN DESCRIPTION: {display_site}"
         draw.text(
             (THUMB_W // 2, 632),
             site_txt,
-            font=_fit_font(draw, site_txt, 800, 40),
+            font=_fit_font(draw, site_txt, 920, 38, min_size=18),
             fill=theme.text_primary,
             anchor="mm",
         )
@@ -444,7 +512,7 @@ def render_thumbnail(
         draw.text(
             (THUMB_W // 2, 310),
             coupon_code,
-            font=_fit_font(draw, coupon_code, 980, 160),
+            font=_fit_font(draw, coupon_code, 1000, 180),
             fill=theme.accent_text,
             anchor="mm",
         )
@@ -456,20 +524,19 @@ def render_thumbnail(
             outline=theme.accent,
             width=4,
         )
-        font_max = _load_font(62, bold=True)
-        font_site = _load_font(52, bold=True)
-        left_txt = "MAX DISCOUNT"
-        sep_txt = f"  •  {website}"
-        w_left = draw.textbbox((0, 0), left_txt, font=font_max)[2]
-        w_sep = draw.textbbox((0, 0), sep_txt, font=font_site)[2]
-        start_x = (THUMB_W - (w_left + w_sep)) // 2
-        draw.text((start_x, 492), left_txt, font=font_max, fill=theme.accent, anchor="lm")
-        draw.text((start_x + w_left, 494), sep_txt, font=font_site, fill=theme.text_primary, anchor="lm")
+        hero_bar_txt = f"MAX DISCOUNT  •  {display_site}"
+        draw.text(
+            (THUMB_W // 2, 492),
+            hero_bar_txt,
+            font=_fit_font(draw, hero_bar_txt, 1020, 52, min_size=20),
+            fill=theme.text_primary,
+            anchor="mm",
+        )
 
         draw.text(
             (THUMB_W // 2, 616),
             f"MathonGo Quizrr Best Test Series  •  {script.thumb_main}",
-            font=_load_font(34, bold=True),
+            font=_fit_font(draw, f"MathonGo Quizrr Best Test Series  •  {script.thumb_main}", THUMB_W - 120, 34, min_size=20),
             fill=theme.text_secondary,
             anchor="mm",
         )
@@ -490,8 +557,9 @@ def _synthesize_tts_with_fallback(text: str, voice: str, rate: str, out_mp3: Pat
     """Synthesize speech with edge-tts retries, alternate voice fallback, and gTTS safety fallback."""
     fallback_voices = {
         "en-IN-NeerjaNeural": "en-US-JennyNeural",
-        "en-IN-PrabhatNeural": "en-US-AndrewNeural",
+        "en-IN-PrabhatNeural": "en-US-GuyNeural",
         "en-GB-SoniaNeural": "en-AU-NatashaNeural",
+        "en-US-AndrewNeural": "en-AU-WilliamMultilingualNeural",
     }
     candidates = [voice]
     alt = fallback_voices.get(voice, "en-US-AriaNeural")
@@ -520,6 +588,7 @@ def _synthesize_tts_with_fallback(text: str, voice: str, rate: str, out_mp3: Pat
         "en-IN-NeerjaNeural": "co.in",
         "en-IN-PrabhatNeural": "com.au",
         "en-GB-SoniaNeural": "co.uk",
+        "en-US-AndrewNeural": "com",
     }
     tld = os.getenv("GTTS_TLD", tld_map.get(voice, "com"))
     print(f"Falling back to gTTS (tld={tld}) after edge-tts failure: {last_err}")

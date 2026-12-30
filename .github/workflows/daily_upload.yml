@@ -12,7 +12,7 @@ on:
         required: false
         default: "public"
       channel:
-        description: "Target channel (all, ch1, ch2, ch3)"
+        description: "Target channel (all, ch1, ch2, ch3, ch4)"
         required: false
         default: "all"
 
@@ -26,7 +26,7 @@ jobs:
         include:
           - id: ch1
             coupon: "MG27P89"
-            website: "pdftocbt.in"
+            website: "https://www.pdftocbt.in/mathongo.html"
             token_secret: "YOUTUBE_REFRESH_TOKEN"
             offset: "0"
             voice: "en-IN-NeerjaNeural"
@@ -40,11 +40,18 @@ jobs:
             rate: "+2%"
           - id: ch3
             coupon: "MG27VQL"
-            website: "jeemocklab.in"
+            website: "prepcompass.online"
             token_secret: "YOUTUBE_REFRESH_TOKEN_CH3"
             offset: "2"
             voice: "en-GB-SoniaNeural"
             rate: "+3%"
+          - id: ch4
+            coupon: "MG276VH"
+            website: "https://jeemocklab.in/mathongo-coupon-code"
+            token_secret: "YOUTUBE_REFRESH_TOKEN_CH4"
+            offset: "3"
+            voice: "en-US-AndrewNeural"
+            rate: "+2%"
 
     steps:
       - name: Check channel filter

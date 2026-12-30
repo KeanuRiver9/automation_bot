@@ -23,32 +23,34 @@ def format_description(
     primary_keyword: str = "MathonGo Coupon Code 2027",
 ) -> str:
     hook = (
-        f"Get the latest {primary_keyword} (Code: {coupon}) for max discount on Quizrr. "
-        f"Link & tools: {website_url}"
+        f"MathonGo Coupon Code: {coupon} — Apply {coupon} on MathonGo Quizrr for Maximum Discount!\n"
+        f"Direct Offer & Mock Tools Link: {website_url}"
     )
     site_host = website_url.replace("https://", "").replace("http://", "").split("/")[0]
     site_slug = re.sub(r"[^a-zA-Z0-9]", "", site_host.split(".")[0]) or "pdftocbt"
     chapter_block = "\n".join(chapters)
     body = (
         f"{intro}\n\n"
-        f"Looking for a verified MathonGo test series coupon code or MathonGo referral code? "
-        f"Apply promo code {coupon} at checkout to unlock the latest MathonGo discount offer on:\n"
-        f"• MathonGo JEE Main Test Series & Quizrr Pass\n"
+        f"Verified {primary_keyword}: {coupon}\n"
+        f"Use MathonGo coupon code {coupon} at checkout to unlock the highest available discount on:\n"
+        f"• MathonGo JEE Main Test Series & Quizrr Pass (2026 & 2027)\n"
+        f"• MathonGo JEE Advanced Test Series\n"
         f"• MathonGo BITSAT Test Series\n"
-        f"• MathonGo NEET Test Series\n\n"
-        f"How to apply MathonGo discount code {coupon} today:\n"
-        f"1. Visit {website_url} for free JEE mock utilities and the direct Quizrr link.\n"
-        f"2. Select your target 2027 batch on MathonGo Quizrr.\n"
-        f"3. Enter MathonGo code {coupon} in the coupon/referral box at checkout for an instant price drop.\n\n"
-        f"Whether you are preparing for JEE Main, JEE Advanced, BITSAT, or NEET, bookmark {website_url} "
-        f"to track your mock accuracy, practice timed CBT mock tests, analyze weak chapters, reduce negative marking, "
-        f"and apply this working promo code 2027 whenever you enroll."
+        f"• MathonGo NEET UG Test Series\n\n"
+        f"How to Apply MathonGo Coupon Code {coupon} (Step-by-Step):\n"
+        f"1. Open the direct offer link: {website_url}\n"
+        f"2. Choose your target MathonGo Quizrr batch or Test Series pass.\n"
+        f"3. Enter referral / promo code {coupon} in the coupon box at checkout for an instant price drop.\n\n"
+        f"Frequently Asked Questions (MathonGo Discount & Promo Code {coupon}):\n"
+        f"• What is the best MathonGo coupon code right now? Use {coupon} for maximum savings on Quizrr.\n"
+        f"• Does code {coupon} work on JEE Main, Advanced, BITSAT & NEET? Yes, apply {coupon} at checkout.\n"
+        f"• Where can I find the direct link and mock tools? Visit {website_url} (bookmark it for updates)."
     )
     return (
         f"{hook}\n\n"
         f"{body}\n\n"
         f"Chapters:\n{chapter_block}\n\n"
-        f"#MathonGo #MathonGoCouponCode #Quizrr #JEEMains2027 #{site_slug}"
+        f"#MathonGo #MathonGoCouponCode #Quizrr #MathonGoTestSeries #JEEMains2027 #{site_slug}"
     )
 
 
@@ -59,7 +61,7 @@ def main() -> None:
     parser.add_argument("--day-index", type=int, default=None, help="Override script rotation index.")
     parser.add_argument("--channel-offset", type=int, default=None, help="Per-channel rotation offset.")
     parser.add_argument("--coupon", type=str, default=None, help="Override coupon code (default: MG27P89).")
-    parser.add_argument("--website", type=str, default=None, help="Override website (default: pdftocbt.in).")
+    parser.add_argument("--website", type=str, default=None, help="Override website (default: https://www.pdftocbt.in/mathongo.html).")
     parser.add_argument("--voice", type=str, default=None, help="Override edge-tts voice (default: TTS_VOICE env).")
     parser.add_argument("--rate", type=str, default=None, help="Override edge-tts speaking rate (default: TTS_RATE env).")
     parser.add_argument("--output", type=Path, default=Path("out/daily_long_video.mp4"), help="Output MP4 path.")
