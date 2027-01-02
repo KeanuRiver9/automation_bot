@@ -50,8 +50,8 @@ def build_checkout_demo_static_bg(
     """Pre-render all non-animating phone/panel geometry once per slide for fast 30fps rendering."""
     img = base_bg.copy()
 
-    # Phone frame + drop shadow (cropped local blur)
-    px0, py0, px1, py1 = 96, 128, 650, 1018
+    # Phone frame + drop shadow (cropped local blur) - wider & sharper for mobile YouTube viewers
+    px0, py0, px1, py1 = 72, 122, 676, 1022
     pad = 50
     lx0, ly0, lx1, ly1 = max(0, px0 - pad), max(0, py0 - pad), min(WIDTH, px1 + pad), min(HEIGHT, py1 + pad)
     patch = img.crop((lx0, ly0, lx1, ly1)).convert("RGBA")
@@ -100,8 +100,8 @@ def build_checkout_demo_static_bg(
     draw.ellipse([mx1 - 56, my0 + 22, mx1 - 22, my0 + 56], fill=(241, 245, 249))
     draw.text((mx1 - 39, my0 + 39), "×", font=load_font(24, bold=True), fill=(71, 85, 105), anchor="mm")
 
-    # Static Stepper & Form Preview below coupon box
-    cy1 = my0 + 318
+    # Static Stepper & Form Preview below taller coupon box
+    cy1 = my0 + 356
     purple = (79, 44, 214)
     slate_dark = (30, 41, 59)
     slate_muted = (100, 116, 139)
@@ -116,12 +116,12 @@ def build_checkout_demo_static_bg(
     draw.text((mid_x - 65, step_y + 32), "Your Details", font=load_font(15, bold=True), fill=slate_dark, anchor="mm")
     draw.text((mid_x + 65, step_y + 32), "Address", font=load_font(15, bold=False), fill=slate_muted, anchor="mm")
 
-    fy = step_y + 66
+    fy = step_y + 62
     for label, ph in [("Student Name *", "Your full name"), ("Email *", "you@gmail.com"), ("Mobile Number *", "+91")]:
-        draw.text((mx0 + 22, fy), label, font=load_font(16, bold=True), fill=slate_dark, anchor="lt")
-        draw.rounded_rectangle([mx0 + 22, fy + 24, mx1 - 22, fy + 66], radius=10, fill=(255, 255, 255), outline=(226, 232, 240), width=2)
-        draw.text((mx0 + 36, fy + 45), ph, font=load_font(17, bold=False), fill=(148, 163, 184), anchor="lm")
-        fy += 82
+        draw.text((mx0 + 22, fy), label, font=load_font(15, bold=True), fill=slate_dark, anchor="lt")
+        draw.rounded_rectangle([mx0 + 22, fy + 22, mx1 - 22, fy + 60], radius=10, fill=(255, 255, 255), outline=(226, 232, 240), width=2)
+        draw.text((mx0 + 36, fy + 41), ph, font=load_font(16, bold=False), fill=(148, 163, 184), anchor="lm")
+        fy += 74
 
     draw.rounded_rectangle([mx0 + 22, my1 - 66, mx1 - 22, my1 - 16], radius=14, fill=(239, 68, 68))
     draw.text((mid_x, my1 - 41), "Next Step", font=load_font(22, bold=True), fill=(255, 255, 255), anchor="mm")
@@ -205,93 +205,94 @@ def render_checkout_demo_frame(
     else:
         active_step = 2
 
-    # Inner Coupon Card Box coordinates inside modal
-    mx0, my0, mx1 = 122, 230, 624
-    cx0, cy0, cx1, cy1 = mx0 + 18, my0 + 106, mx1 - 18, my0 + 318
+    # Inner Coupon Card Box coordinates inside modal (enlarged for crystal-clear code visibility)
+    mx0, my0, mx1 = 98, 224, 650
+    cx0, cy0, cx1, cy1 = mx0 + 16, my0 + 102, mx1 - 16, my0 + 356
     card_outline = (22, 163, 74) if t_norm >= 0.74 else (226, 232, 240)
-    card_outline_w = 3 if t_norm >= 0.74 else 2
-    draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=18, fill=(248, 250, 252), outline=card_outline, width=card_outline_w)
+    card_outline_w = 4 if t_norm >= 0.74 else 2
+    draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=20, fill=(248, 250, 252), outline=card_outline, width=card_outline_w)
 
     purple = (79, 44, 214)
     green = (22, 163, 74)
     slate_dark = (30, 41, 59)
     slate_muted = (100, 116, 139)
 
-    input_x0, input_y0, input_x1, input_y1 = cx0 + 16, cy0 + 82, cx1 - 140, cy0 + 142
-    btn_x0, btn_y0, btn_x1, btn_y1 = cx1 - 128, cy0 + 82, cx1 - 16, cy0 + 142
+    input_x0, input_y0, input_x1, input_y1 = cx0 + 16, cy0 + 92, cx1 - 152, cy0 + 164
+    btn_x0, btn_y0, btn_x1, btn_y1 = cx1 - 138, cy0 + 92, cx1 - 16, cy0 + 164
 
     if t_norm < 0.34:
-        draw.text((cx0 + 18, cy0 + 42), "₹14,999", font=load_font(40, bold=True, body=True), fill=purple, anchor="lm")
-        draw.text((cx0 + 195, cy0 + 44), "₹33,990", font=load_font(24, bold=False, body=True), fill=slate_muted, anchor="lm")
-        draw.line([(cx0 + 192, cy0 + 44), (cx0 + 292, cy0 + 44)], fill=slate_muted, width=2)
+        draw.text((cx0 + 18, cy0 + 46), "₹14,999", font=load_font(46, bold=True, body=True), fill=purple, anchor="lm")
+        draw.text((cx0 + 216, cy0 + 48), "₹33,990", font=load_font(26, bold=False, body=True), fill=slate_muted, anchor="lm")
+        draw.line([(cx0 + 212, cy0 + 48), (cx0 + 320, cy0 + 48)], fill=slate_muted, width=2)
 
-        draw.rounded_rectangle([input_x0, input_y0, input_x1, input_y1], radius=10, fill=(255, 255, 255), outline=(203, 213, 225), width=2)
-        draw.text((input_x0 + 14, (input_y0 + input_y1) // 2), "QZRPASS2027", font=load_font(22, bold=True, mono=True), fill=slate_dark, anchor="lm")
+        draw.rounded_rectangle([input_x0, input_y0, input_x1, input_y1], radius=12, fill=(255, 255, 255), outline=(203, 213, 225), width=2)
+        draw.text((input_x0 + 16, (input_y0 + input_y1) // 2), "QZRPASS2027", font=load_font(26, bold=True, mono=True), fill=slate_dark, anchor="lm")
 
         pressed = 0.27 <= t_norm <= 0.32
         btn_fill = (241, 245, 249) if pressed else (255, 255, 255)
         btn_edge = (220, 38, 38) if 0.25 <= t_norm < 0.34 else (203, 213, 225)
-        draw.rounded_rectangle([btn_x0, btn_y0, btn_x1, btn_y1], radius=10, fill=btn_fill, outline=btn_edge, width=2)
-        draw.text(((btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2), "Remove", font=load_font(20, bold=True), fill=slate_dark, anchor="mm")
+        draw.rounded_rectangle([btn_x0, btn_y0, btn_x1, btn_y1], radius=12, fill=btn_fill, outline=btn_edge, width=3 if pressed else 2)
+        draw.text(((btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2), "Remove", font=load_font(22, bold=True), fill=slate_dark, anchor="mm")
 
-        draw.text((cx0 + 18, cy0 + 174), "Discount of ₹18991 applied", font=load_font(19, bold=True, body=True), fill=green, anchor="lm")
+        draw.text((cx0 + 18, cy0 + 198), "Discount of ₹18991 applied", font=load_font(21, bold=True, body=True), fill=green, anchor="lm")
 
         if 0.26 <= t_norm < 0.34:
             _draw_tap_ripple(draw, (btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2, (t_norm - 0.26) / 0.08, (239, 68, 68))
 
     elif t_norm < 0.74:
-        draw.text((cx0 + 18, cy0 + 42), "₹33,990", font=load_font(40, bold=True, body=True), fill=purple, anchor="lm")
+        draw.text((cx0 + 18, cy0 + 46), "₹33,990", font=load_font(46, bold=True, body=True), fill=purple, anchor="lm")
 
         is_typing = t_norm >= 0.44
         box_edge = purple if is_typing else (203, 213, 225)
-        draw.rounded_rectangle([input_x0, input_y0, input_x1, input_y1], radius=10, fill=(255, 255, 255), outline=box_edge, width=3 if is_typing else 2)
+        box_fill = (250, 245, 255) if is_typing else (255, 255, 255)
+        draw.rounded_rectangle([input_x0, input_y0, input_x1, input_y1], radius=12, fill=box_fill, outline=box_edge, width=4 if is_typing else 2)
 
         if not is_typing:
-            draw.text((input_x0 + 14, (input_y0 + input_y1) // 2), "Coupon Code", font=load_font(22, bold=False), fill=(148, 163, 184), anchor="lm")
+            draw.text((input_x0 + 16, (input_y0 + input_y1) // 2), "Coupon Code", font=load_font(24, bold=False), fill=(148, 163, 184), anchor="lm")
         else:
             type_prog = _clamp01((t_norm - 0.44) / 0.20)
             n_chars = max(1, int(round(type_prog * len(coupon_code))))
             shown = coupon_code[:n_chars]
             cursor = "|" if (t_norm < 0.66 and int(t_norm * 30) % 2 == 0) else ""
             draw.text(
-                (input_x0 + 14, (input_y0 + input_y1) // 2),
+                (input_x0 + 16, (input_y0 + input_y1) // 2),
                 f"{shown}{cursor}",
-                font=load_font(24, bold=True, mono=True),
-                fill=slate_dark,
+                font=load_font(31, bold=True, mono=True),
+                fill=purple,
                 anchor="lm",
             )
 
         pressed = 0.67 <= t_norm <= 0.72
         apply_fill = (237, 233, 254) if pressed else (255, 255, 255)
-        draw.rounded_rectangle([btn_x0, btn_y0, btn_x1, btn_y1], radius=10, fill=apply_fill, outline=purple, width=2)
-        draw.text(((btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2), "Apply", font=load_font(20, bold=True), fill=purple, anchor="mm")
+        draw.rounded_rectangle([btn_x0, btn_y0, btn_x1, btn_y1], radius=12, fill=apply_fill, outline=purple, width=3 if pressed else 2)
+        draw.text(((btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2), "Apply", font=load_font(22, bold=True), fill=purple, anchor="mm")
 
-        draw.text((cx0 + 18, cy0 + 166), "Get ₹18,991 off!", font=load_font(17, bold=True, body=True), fill=slate_dark, anchor="lm")
-        draw.text((cx0 + 18, cy0 + 190), "Use coupon:", font=load_font(16, bold=False), fill=slate_muted, anchor="lm")
-        draw.rounded_rectangle([cx0 + 124, cy0 + 174, cx0 + 270, cy0 + 204], radius=6, fill=(241, 245, 249), outline=(203, 213, 225), width=1)
-        draw.text((cx0 + 197, cy0 + 189), "QZRPASS2027", font=load_font(15, bold=True, mono=True), fill=slate_dark, anchor="mm")
+        draw.text((cx0 + 18, cy0 + 190), "Get ₹18,991 off!", font=load_font(18, bold=True, body=True), fill=slate_dark, anchor="lm")
+        draw.text((cx0 + 18, cy0 + 220), "Use coupon:", font=load_font(17, bold=False), fill=slate_muted, anchor="lm")
+        draw.rounded_rectangle([cx0 + 130, cy0 + 202, cx0 + 292, cy0 + 236], radius=8, fill=(241, 245, 249), outline=(203, 213, 225), width=1)
+        draw.text((cx0 + 211, cy0 + 219), "QZRPASS2027", font=load_font(16, bold=True, mono=True), fill=slate_dark, anchor="mm")
 
         if 0.66 <= t_norm < 0.74:
             _draw_tap_ripple(draw, (btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2, (t_norm - 0.66) / 0.08, purple)
 
     else:
-        draw.text((cx0 + 18, cy0 + 42), "₹13,999", font=load_font(40, bold=True, body=True), fill=purple, anchor="lm")
-        draw.text((cx0 + 195, cy0 + 44), "₹33,990", font=load_font(24, bold=False, body=True), fill=slate_muted, anchor="lm")
-        draw.line([(cx0 + 192, cy0 + 44), (cx0 + 292, cy0 + 44)], fill=slate_muted, width=2)
+        draw.text((cx0 + 18, cy0 + 46), "₹13,999", font=load_font(46, bold=True, body=True), fill=purple, anchor="lm")
+        draw.text((cx0 + 216, cy0 + 48), "₹33,990", font=load_font(25, bold=False, body=True), fill=slate_muted, anchor="lm")
+        draw.line([(cx0 + 212, cy0 + 48), (cx0 + 314, cy0 + 48)], fill=slate_muted, width=2)
 
         pop = _ease_out(_clamp01((t_norm - 0.74) / 0.08))
         if pop > 0.05:
             pill_col = _blend((255, 255, 255), (22, 163, 74), pop)
-            draw.rounded_rectangle([cx1 - 178, cy0 + 18, cx1 - 14, cy0 + 58], radius=14, fill=pill_col)
-            draw.text((cx1 - 96, cy0 + 38), "EXTRA ₹1,000 OFF!", font=load_font(15, bold=True, body=True), fill=(255, 255, 255), anchor="mm")
+            draw.rounded_rectangle([cx1 - 204, cy0 + 20, cx1 - 14, cy0 + 68], radius=16, fill=pill_col)
+            draw.text((cx1 - 109, cy0 + 44), "EXTRA ₹1,000 OFF!", font=load_font(17, bold=True, body=True), fill=(255, 255, 255), anchor="mm")
 
-        draw.rounded_rectangle([input_x0, input_y0, input_x1, input_y1], radius=10, fill=(240, 253, 244), outline=green, width=2)
-        draw.text((input_x0 + 14, (input_y0 + input_y1) // 2), coupon_code, font=load_font(24, bold=True, mono=True), fill=(20, 83, 45), anchor="lm")
+        draw.rounded_rectangle([input_x0, input_y0, input_x1, input_y1], radius=12, fill=(240, 253, 244), outline=green, width=4)
+        draw.text((input_x0 + 16, (input_y0 + input_y1) // 2), coupon_code, font=load_font(31, bold=True, mono=True), fill=(20, 83, 45), anchor="lm")
 
-        draw.rounded_rectangle([btn_x0, btn_y0, btn_x1, btn_y1], radius=10, fill=(255, 255, 255), outline=(203, 213, 225), width=2)
-        draw.text(((btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2), "Remove", font=load_font(20, bold=True), fill=slate_dark, anchor="mm")
+        draw.rounded_rectangle([btn_x0, btn_y0, btn_x1, btn_y1], radius=12, fill=(255, 255, 255), outline=(203, 213, 225), width=2)
+        draw.text(((btn_x0 + btn_x1) // 2, (btn_y0 + btn_y1) // 2), "Remove", font=load_font(22, bold=True), fill=slate_dark, anchor="mm")
 
-        draw.text((cx0 + 18, cy0 + 174), "Discount of ₹19991 applied", font=load_font(19, bold=True, body=True), fill=green, anchor="lm")
+        draw.text((cx0 + 18, cy0 + 202), "Discount of ₹19991 applied", font=load_font(22, bold=True, body=True), fill=green, anchor="lm")
 
     # Right Side 3 Animated Step Cards
     rx0, rx1 = 716, WIDTH - 70
