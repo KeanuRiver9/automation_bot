@@ -194,21 +194,23 @@ def _coupon_steps_slide(code: str, site: str) -> Slide:
     display_site = _clean_site(site)
     host = _site_host(site)
     return Slide(
-        chapter=f"How to Apply MathonGo Code {code}",
-        badge="STEP-BY-STEP DISCOUNT GUIDE",
-        headline=f"Save Instantly With Code {code}",
+        chapter=f"How to Apply {code} for ₹1,000 Extra Off",
+        badge="LIVE CHECKOUT DEMO • EXTRA ₹1,000 OFF",
+        headline=f"Remove QZRPASS2027 & Apply {code}",
         bullets=[
-            f"Open the description link ({display_site}) for mock tools & the direct Quizrr link.",
-            "Choose your JEE Mains, Advanced, BITSAT, or NEET Quizrr batch on MathonGo.",
-            f"Enter coupon code {code} in the referral/coupon box at checkout to unlock the discount.",
+            "On Quizrr checkout, default code QZRPASS2027 shows ₹14,999 — tap Remove.",
+            f"Type {code} in the Coupon Code box (or use the link on {display_site}).",
+            "Tap Apply: price drops from ₹14,999 to ₹13,999 — ₹1,000 extra savings!",
         ],
         voiceover=(
-            f"Here is how to claim your discount in under a minute. First, open the link on {host} "
-            "from the description below for free JEE mock utilities and the direct MathonGo Quizrr link. "
-            f"Pick the test series batch that matches your target attempt, and enter coupon code {code} "
-            "at checkout to get an instant price drop."
+            "Now watch closely how to get an extra 1,000 rupees off at Quizrr checkout. "
+            "First, open the direct link on "
+            f"{host} from the description below. On the checkout screen, you will see the default "
+            "code QZRPASS 2027 applied at 14,999 rupees. Simply tap Remove to clear it, "
+            f"then type coupon code {code} into the box and tap Apply. "
+            "Your price instantly drops to 13,999 rupees, unlocking an extra 1,000 rupees discount!"
         ),
-        layout="content",
+        layout="checkout_demo",
     )
 
 
@@ -326,7 +328,7 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
             "90_to_99_percentile_blueprint",
             "MathonGo Quizrr Coupon Code",
             f"MathonGo Quizrr Coupon Code {code} | Maximum Discount on JEE Test Series 2027",
-            "90 → 99 %ILE BLUEPRINT",
+            "90 TO 99 %ILE BLUEPRINT",
             "SAVE ON QUIZRR",
             f"A practical mock test analysis blueprint to push your JEE Mains score past 99 percentile using MathonGo Quizrr (code {code}) and {site}.",
             [
@@ -510,7 +512,7 @@ def build_long_scripts(coupon: str | None = None, website: str | None = None) ->
                     headline="Chapter Tests vs Full Mocks: What to Take Now",
                     bullets=[
                         "Waiting for 100% syllabus completion is the #1 mock test mistake.",
-                        "Use a phased schedule: Chapter Tests → Part Tests → Full Mocks.",
+                        "Use a phased schedule: Chapter Tests, then Part Tests, then Full Mocks.",
                         f"Plan your schedule with {site} and save on Quizrr using code {code}.",
                     ],
                     voiceover=(
