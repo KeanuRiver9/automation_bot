@@ -738,8 +738,13 @@ async def _synthesize_edge_tts(text: str, voice: str, rate: str, out_mp3: Path) 
     await communicate.save(str(out_mp3))
 
 
+_EDGE_TTS_DISABLED = False
+
+
 def _synthesize_tts_with_fallback(text: str, voice: str, rate: str, out_mp3: Path) -> None:
     """Synthesize speech with edge-tts retries, alternate voice fallback, and gTTS safety fallback."""
+    global _EDGE_TTS_DISABLED
+
     fallback_voices = {
         "en-IN-NeerjaNeural": "en-US-JennyNeural",
         "en-IN-PrabhatNeural": "en-US-GuyNeural",
@@ -752,20 +757,23 @@ def _synthesize_tts_with_fallback(text: str, voice: str, rate: str, out_mp3: Pat
         candidates.append(alt)
 
     last_err: Exception | None = None
-    for candidate_voice in candidates:
-        for attempt in range(3):
-            try:
-                asyncio.run(_synthesize_edge_tts(text, candidate_voice, rate, out_mp3))
-                if out_mp3.exists() and out_mp3.stat().st_size > 0:
-                    return
-            except Exception as exc:  # noqa: BLE001 - handle transient WS/rate-limit errors from edge-tts
-                last_err = exc
-                wait_sec = (2 ** attempt) + random.uniform(0.3, 1.2)
-                print(
-                    f"TTS retry ({candidate_voice}, attempt {attempt + 1}/3) after error: "
-                    f"{type(exc).__name__}: {exc}"
-                )
-                time.sleep(wait_sec)
+    if not _EDGE_TTS_DISABLED:
+        for c_idx, candidate_voice in enumerate(candidates):
+            max_tries = 2 if c_idx == 0 else 1
+            for attempt in range(max_tries):
+                try:
+                    asyncio.run(_synthesize_edge_tts(text, candidate_voice, rate, out_mp3))
+                    if out_mp3.exists() and out_mp3.stat().st_size > 0:
+                        return
+                except Exception as exc:  # noqa: BLE001 - handle transient WS/rate-limit errors from edge-tts
+                    last_err = exc
+                    wait_sec = (1.5 * (attempt + 1)) + random.uniform(0.2, 0.6)
+                    print(
+                        f"TTS retry ({candidate_voice}, attempt {attempt + 1}/{max_tries}) after error: "
+                        f"{type(exc).__name__}: {exc}"
+                    )
+                    time.sleep(wait_sec)
+        _EDGE_TTS_DISABLED = True
 
     tld_map = {
         "en-IN-NeerjaNeural": "co.in",
